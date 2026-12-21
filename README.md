@@ -42,7 +42,7 @@ cd aqua-trace
 
 First run the check with internet access to install locked packages. Then disconnect and run preview on the same laptop. Open the printed 127.0.0.1 URL and stop with Ctrl+C. The link works on your own machine. Share the hash starting with # with teammates using another port. Use the same Git revision for comparisons.
 
-No accounts, API keys or GPU are needed for the demo. The two basins and all signals are fictional. Never use the results for water management.
+After cloning, no accounts, API keys or GPU are needed for the demo. The two basins and all signals are fictional. Never use the results for water management.
 
 If a command is missing, reopen the terminal and check the versions above. If PowerShell blocks scripts, run `py -3 scripts/setup.py --preview` directly. Use the printed URL if port 5173 is busy. After a dependency update, reconnect for one check. For damaged dependencies run `npm ci` inside web/ and retry. Back up edited demo files before restoring the tracked versions.
 

@@ -18,7 +18,7 @@ These commands are Phase 1 deliverables. They become available after the setup t
 
 | Platform | Install and launch demo | Verify and exit |
 |---|---|---|
-| Windows PowerShell | `.\\setup.ps1` | `.\\setup.ps1 -Check` |
+| Windows PowerShell | `.\setup.ps1` | `.\setup.ps1 -Check` |
 | Linux or macOS | `bash setup.sh` | `bash setup.sh --check` |
 
 Keep both wrappers thin. Delegate to one standard-library Python entry point in scripts/ using the detected interpreter. Resolve paths relative to the script, handle spaces and propagate errors. Check prerequisites before changing files. Explain missing tools, incompatible versions, blocked script execution and busy ports without modifying machine-wide settings. Document direct Python invocation if PowerShell scripts are disabled.
@@ -79,7 +79,7 @@ Use URLs like `#/explore?release=demo-v1&region=r1&metric=tws&from=2020-01&to=20
 - `data/current.json` identifies the default release. Resolve once per visit. Pin explicit links to their release.
 - `data/<release>/manifest.json` lists schema version, demo flag, creation time, observation range, expected refresh, region IDs, metric definitions, units, baselines, sources, quality rules, file paths and hashes.
 - `regions.geojson` contains simplified WGS84 polygons keyed by region ID. Use unsimplified boundaries for analysis.
-- `series/<region>.json` contains ordered observations. Key each row by region, month and metric. Load only the selected region. Use identical contracts for fixtures and the pilot.
+- `series/<region>.json` contains ordered observations. Key each row by region, month and metric. For the two-basin demo load both small files so the map compares both values. For the pilot load only the selected region and use a separate map summary. Use identical contracts for fixtures and the pilot.
 
 ```json
 {"region":"r1","month":"2021-03","metric":"tws","value":null,"unit":"mm","area_fraction":0,"well_count":null,"quality":"missing","source":"demo-grace"}
