@@ -1,0 +1,46 @@
+name: Demo checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  student:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover tests
+      - if: runner.os == 'Windows'
+        run: |
+          ./setup.ps1 -Check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./setup.ps1 -Smoke
+      - if: runner.os != 'Windows'
+        run: |
+          bash setup.sh --check
+          bash setup.sh --smoke
+      - working-directory: web
+        run: npm run lint
+      - working-directory: web
+        run: npm test
+      - if: runner.os == 'Linux'
+        working-directory: web
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          npm run e2e
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: web/test-results/**/*.png

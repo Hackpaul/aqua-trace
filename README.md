@@ -21,6 +21,31 @@ python3 --version
 
 On Windows, use `py -3 --version` if `python3` is unavailable. If you have multiple Python versions, select one in the supported range.
 
-The setup scripts and website are still pending. Phase 2 will select a separate Python environment for scientific dependencies.
+Phase 2 will select a separate Python environment for scientific dependencies.
 
 See the [task checklist](AGENTS.md) and [architecture guide](ARCHITECTURE.md).
+
+## Run the classroom demo
+
+Clone the Phase 1 branch with Git and enter its folder.
+
+```sh
+git clone -b phase1/01-runtime-versions https://github.com/Hackpaul/aqua-trace.git
+cd aqua-trace
+```
+
+| Command | Windows PowerShell | macOS or Linux |
+| --- | --- | --- |
+| Install and launch | `.\setup.ps1` | `bash setup.sh` |
+| Verify and build | `.\setup.ps1 -Check` | `bash setup.sh --check` |
+| Local production preview | `.\setup.ps1 -Preview` | `bash setup.sh --preview` |
+
+First run the check with internet access to install locked packages. Then disconnect and run preview on the same laptop. Open the printed 127.0.0.1 URL and stop with Ctrl+C. The link works on your own machine. Share the hash starting with # with teammates using another port. Use the same Git revision for comparisons.
+
+No accounts, API keys or GPU are needed for the demo. The two basins and all signals are fictional. Never use the results for water management.
+
+If a command is missing, reopen the terminal and check the versions above. If PowerShell blocks scripts, run `py -3 scripts/setup.py --preview` directly. Use the printed URL if port 5173 is busy. After a dependency update, reconnect for one check. For damaged dependencies run `npm ci` inside web/ and retry. Back up edited demo files before restoring the tracked versions.
+
+## GitHub Actions
+
+A repository maintainer with workflow permission can move tests/demo-workflow.yml to .github/workflows/demo.yml and push it to activate the three-platform matrix.
