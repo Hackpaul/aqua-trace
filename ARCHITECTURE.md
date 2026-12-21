@@ -4,6 +4,37 @@ Start with [AGENTS.md](AGENTS.md) for execution order. This document describes t
 
 **Research question.** Across a large Indian basin, when do satellite storage changes and independent well observations agree, and how do seasonal rainfall patterns relate to their differences?
 
+## Student laptop setup
+
+Design for third-year ECE teams. Each student should be able to clone the same revision, run the demo, explain one signal and reproduce a teammate’s result. Target ₹0 in required services. Use local CPU processing by default. Treat the GPU as an optional experiment after benchmarking.
+
+### First launch contract
+
+These commands are Phase 1 deliverables. They become available after the setup tasks pass.
+
+1. Install Git, the documented Node LTS with npm and supported Python. Explain how to check each version and reopen the terminal after PATH changes.
+2. Run `git clone https://github.com/Hackpaul/aqua-trace.git` and then `cd aqua-trace`. For team experiments check out the same tag or commit.
+3. Run the command for the laptop from the repository root.
+
+| Platform | Install and launch demo | Verify and exit |
+|---|---|---|
+| Windows PowerShell | `.\\setup.ps1` | `.\\setup.ps1 -Check` |
+| Linux or macOS | `bash setup.sh` | `bash setup.sh --check` |
+
+Keep both wrappers thin. Delegate to one standard-library Python entry point in scripts/ using the detected interpreter. Resolve paths relative to the script, handle spaces and propagate errors. Check prerequisites before changing files. Explain missing tools, incompatible versions, blocked script execution and busy ports without modifying machine-wide settings. Document direct Python invocation if PowerShell scripts are disabled.
+
+Install locked web dependencies with npm ci on first use or lock changes. Generate deterministic fixtures locally. Start Vite on loopback only, print the actual URL and show how to stop with Ctrl+C. Check mode verifies installed versions, fixture validity and the production build without starting a persistent server. Repeat runs must preserve data and local configuration. First installation needs internet. Provide a local preview of the built demo that works disconnected with bundled assets, local polygons and no provider credentials.
+
+### Scientific processing on each laptop
+
+In Phase 2 add `-Science` and `--science` modes. Check uv, run uv sync --frozen in pipeline/ against the committed lockfile, create ignored local data directories and run a small CPU fixture through the pipeline. Run scientific CLI commands from pipeline/. Require explicit opt-in for real downloads with estimated bytes, free-space check and source terms. Keep credentials in each student's environment. Share code, approved aggregates and input checksums through Git. Keep private files and absolute laptop paths local.
+
+Start with a small region and conservative worker limits. Log OS, processor, RAM, versions, commit, input hashes and config with each benchmark. Compare correctness across laptops and speed within one laptop. Only explore GPU acceleration for a measured bottleneck. Include transfer time and require agreement with the CPU reference. No CUDA dependency in the default install.
+
+### ECE demonstration
+
+Use Methods to show how a sampled signal becomes a regional indicator. Let students toggle a trailing three-month mean over raw monthly storage. Require three consecutive valid months, leave gaps blank and label the smoothing delay. For inputs 3, 6, 9, missing, 12 mm the overlay should read blank, blank, 6, blank, blank. Keep trend fitting, validation and raw CSV independent of this display option. Ask students to explain sampling cadence, sensor uncertainty, why well depth and storage use different units, and how worker count affects runtime.
+
 ## Phase 1 — What visitors should see
 
 Open directly into Explore. A visitor should be able to select a basin, identify the observation month, see how conditions changed and download the evidence behind the chart.
@@ -39,7 +70,7 @@ Methods explains formulas, assumptions, holdout results and failure cases. Sourc
 | tests/ | pytest, Vitest, Playwright | Numeric reference cases, UI logic and user journeys |
 | .github/workflows/ | GitHub Actions | Offline fixture tests, build and approved deployment |
 
-Start with local polygons and no tile service. Precompute regional summaries so a page load never starts a scientific job. Defer accounts, database, custom API, arbitrary polygon uploads and forecasting. Reconsider an API only when prebuilt region files cannot support measured demand.
+Use local preview as the default classroom delivery. Start with local polygons and no tile service. Precompute regional summaries so a page load never starts a scientific job. Defer accounts, database, custom API, arbitrary polygon uploads and forecasting. Reconsider an API only when prebuilt region files cannot support measured demand.
 
 ### Data contract
 
@@ -92,4 +123,4 @@ Document omitted terms, model dependence, leakage and uncertainty including cova
 
 **Compute.** Start with xarray and Dask chunks of 12 months × 256 × 256 cells adjusted to storage layout. Subset before computing, reuse weights and reduce before converting to pandas. Begin with two workers under a combined 4 GiB target. Measure the full process tree with psutil and track spill, CPU, bytes read and wall time. Compare three runs per configuration on the same machine and cache state. Report median throughput and speedup against serial. Require identical masks and agreement within 1e-6 absolute and relative tolerance for continuous aggregates. Keep serial execution where faster.
 
-**Delivery.** Build with the repository base path for GitHub Pages. Use local private staging until authorized. Target under 1 MB compressed initial transfer and usable controls within three seconds on a documented mobile test profile. Lazy-load charts and map. Check keyboard navigation and WCAG AA contrast. Run monthly refreshes on a trusted machine with private inputs. Deploy a complete validated site artifact containing pinned releases. Retain prior artifacts for rollback. On failure keep the previous release, report the failed stage and show stale status after the expected refresh date. Test restoration before launch.
+**Delivery.** Build with the repository base path for GitHub Pages. Public hosting is optional and requires authorization. Use local private staging until authorized. Target under 1 MB compressed initial transfer and usable controls within three seconds on a documented mobile test profile. Lazy-load charts and map. Check keyboard navigation and WCAG AA contrast. Run monthly refreshes on a trusted machine with private inputs. Deploy a complete validated site artifact containing pinned releases. Retain prior artifacts for rollback. On failure keep the previous release, report the failed stage and show stale status after the expected refresh date. Test restoration before launch.
