@@ -49,3 +49,12 @@ If a command is missing, reopen the terminal and check the versions above. If Po
 ## GitHub Actions
 
 A repository maintainer with workflow permission can move tests/demo-workflow.yml to .github/workflows/demo.yml and push it to activate the three-platform matrix.
+
+## Classroom walkthrough
+
+1. Select Reed Vale on the map or use the Basin dropdown. Choose Storage anomaly.
+2. Set January through May 2021 and move the timeline to March. Observe the break in storage and compare it with the well sampling dates.
+3. Toggle the three-month mean. Open Methods to see how incomplete windows affect the signal.
+4. Export CSV and compare the five rows with Observations. Switch to another metric to export that series.
+
+[Desktop screenshot](tests/screenshots/1440.png) · [Mobile screenshot](tests/screenshots/390.png)

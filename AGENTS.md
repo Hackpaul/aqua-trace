@@ -20,19 +20,19 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [x] 1.06 Generate two fictional polygons and 36 months of deterministic demo data. Include a gap, zero and negative anomaly. Verify repeatable output.
 - [x] 1.06a Implement shared setup and check modes. Test missing prerequisites, paths with spaces, a busy port and a second run that preserves local files.
 - [ ] 1.06b Add setup.ps1 and setup.sh at the root. Verify launch, printed loopback URL, clean shutdown and check mode on Windows, Linux and macOS.
-- [ ] 1.06c Write a student quickstart in README with clone commands, prerequisites, troubleshooting and offline preview. Verify the demo runs disconnected after installation.
-- [ ] 1.07 Implement release loading and runtime validation. Test invalid schema, timeout and retry.
-- [ ] 1.08 Build responsive navigation and persistent demo label. Verify direct links to all views.
-- [ ] 1.09 Render selectable regions and legend. Confirm keyboard selection matches map clicks.
-- [ ] 1.10 Synchronize region, metric and date controls with URL history. Test refresh, back and invalid ranges.
-- [ ] 1.11 Show value, period and availability. Check that zero survives and missing values display as unavailable.
-- [ ] 1.12 Draw aligned charts and accessible data table. Assert gaps remain open and axes show units.
-- [ ] 1.13 Export filtered CSV with provenance. Compare rows with the table.
-- [ ] 1.14 Add Methods and Sources views. Explain synthetic values and storage versus depth.
-- [ ] 1.14a Add the ECE smoothing demonstration. Test the guide’s five-sample example and confirm the raw CSV is unchanged.
+- [x] 1.06c Write a student quickstart in README with clone commands, prerequisites, troubleshooting and offline preview. Verify the demo runs disconnected after installation.
+- [x] 1.07 Implement release loading and runtime validation. Test invalid schema, timeout and retry.
+- [x] 1.08 Build responsive navigation and persistent demo label. Verify direct links to all views.
+- [x] 1.09 Render selectable regions and legend. Confirm keyboard selection matches map clicks.
+- [x] 1.10 Synchronize region, metric and date controls with URL history. Test refresh, back and invalid ranges.
+- [x] 1.11 Show value, period and availability. Check that zero survives and missing values display as unavailable.
+- [x] 1.12 Draw aligned charts and accessible data table. Assert gaps remain open and axes show units.
+- [x] 1.13 Export filtered CSV with provenance. Compare rows with the table.
+- [x] 1.14 Add Methods and Sources views. Explain synthetic values and storage versus depth.
+- [x] 1.14a Add the ECE smoothing demonstration. Test the guide’s five-sample example and confirm the raw CSV is unchanged.
 - [ ] 1.15 Configure GitHub Actions to lint, type-check, test and build without credentials. Verify a passing run.
 - [ ] 1.15a Run setup checks in a three-OS CI matrix. Verify a second student can start from a fresh Windows clone with no private config. Record OS and commit.
-- [ ] 1.16 Gate — Follow README from scratch. Select both regions, share a filtered URL and download matching data at 390 and 1440 px. Save screenshots.
+- [x] 1.16 Gate — Follow README from scratch. Select both regions, share a filtered URL and download matching data at 390 and 1440 px. Save screenshots.
 
 ## Phase 2 — Regional pilot
 
@@ -85,3 +85,20 @@ Append one entry per completed or blocked ID.
 - 1.05 | 2026-12-21 | contracts/*.schema.json passed web/src/contracts.test.ts including bad units and dates. npm test, build and lint passed.
 - 1.06 | 2026-12-21 | python3 scripts/generate_demo.py twice, sha256sum -c matched all five web/public/data files. Clean npm ci, lint, four Vitest tests, build and two browser tests passed.
 - 1.06a | 2026-12-21 | scripts/setup.py --check then --smoke passed from student lab with .env.local preserved. python3 -m unittest discover tests passed missing-tool and busy-port tests.
+- 1.06c | 2026-12-21 | 5c44990 | README.md fresh clone, bash setup.sh --check and npm_config_offline=true bash setup.sh --preview. Loopback returned demo-v1 and Ctrl+C exited 0. Browser tests blocked nonlocal requests.
+- 1.07 | 2026-12-21 | 5c44990 | web/src/data.test.ts rejected bad manifest and timeout. web/e2e/home.spec.ts recovered via Retry.
+- 1.08 | 2026-12-21 | 5c44990 | web/e2e/home.spec.ts reloaded Explore, Methods and Sources. Inspected responsive header and synthetic label.
+- 1.09 | 2026-12-21 | 5c44990 | web/e2e/home.spec.ts selected Reed Vale on map and Amber Bend by keyboard. Legend visible in tests/screenshots.
+- 1.10 | 2026-12-21 | 5c44990 | web/e2e/home.spec.ts tested browser back, shared URL, reload, metric, invalid range and month navigation.
+- 1.11 | 2026-12-21 | 5c44990 | web/e2e/home.spec.ts January 2020 displayed zero and March 2021 displayed Unavailable.
+- 1.12 | 2026-12-21 | 5c44990 | web/e2e/home.spec.ts verified units, table and disconnected SVG segments at the storage gap.
+- 1.13 | 2026-12-21 | 5c44990 | web/e2e/home.spec.ts matched each downloaded record to filtered table, including missing value and provenance.
+- 1.14 | 2026-12-21 | 5c44990 | Inspected web/src/main.tsx explanations of storage, synthetic depth and sources. Both pages passed direct reload.
+- 1.14a | 2026-12-21 | 5c44990 | web/src/data.test.ts verified the five-point example. web/e2e/home.spec.ts showed identical CSV before and after smoothing.
+- 1.16 | 2026-12-21 | 5c44990 | Clean Linux GitHub clone, bash setup.sh --check and --smoke, python3 -m unittest discover tests (2), npm run lint, npm test (7), npm run e2e (8). Both basins, share URL and CSV passed at 390 and 1440 px. See tests/screenshots/390.png and 1440.png. Cross-platform verification still outstanding under 1.06b and 1.15a.
+
+### Pending verification after the Linux walkthrough
+
+- 1.06b | 2026-12-21 | Linux launch and shutdown passed at 5c44990. Run setup.ps1 on Windows and setup.sh on macOS in check, launch and shutdown modes. Record printed URLs and exit results.
+- 1.15 | 2026-12-21 | GitHub refused workflow creation with the saved token and GitHub app. A maintainer with workflow write access must move tests/demo-workflow.yml to .github/workflows/demo.yml and verify a passing Actions run.
+- 1.15a | 2026-12-21 | After activation record the three OS results and have a second student independently run the README from a fresh Windows clone. Record commit and Windows version without private configuration.
