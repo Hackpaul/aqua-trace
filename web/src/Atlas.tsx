@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Focus,
@@ -16,16 +15,39 @@ import {
 import { date } from "./Scene";
 import type { Row } from "./data";
 
+import type { Point } from "./points";
 const rad = Math.PI / 180;
-export function Globe({ still, enter }: { still: boolean; enter: () => void }) {
+export function Globe({
+  still,
+  points,
+  region,
+  select,
+  readings,
+  panel,
+}: {
+  still: boolean;
+  points: Point[];
+  region: string;
+  select: (id: string) => void;
+  readings: string[];
+  panel: boolean;
+}) {
   const earth = useRef<HTMLCanvasElement>(null);
-  const pin = useRef<HTMLButtonElement>(null);
+  const pins = useRef<(HTMLButtonElement | null)[]>([]);
   const spin = useRef(79);
-  const [moving, setMoving] = useState(!still);
+  const [moving, setMoving] = useState(false);
   const [zoom, scale] = useState(1);
   const [offline, fail] = useState(false);
   const [longitude, locate] = useState(79);
   const drag = useRef<number | null>(null);
+  const running = useRef(false);
+  useEffect(() => {
+    running.current = moving;
+  }, [moving]);
+  useEffect(() => {
+    setMoving(false);
+    spin.current = 79;
+  }, [region]);
   useEffect(() => {
     if (still) setMoving(false);
   }, [still]);
@@ -78,7 +100,7 @@ export function Globe({ still, enter }: { still: boolean; enter: () => void }) {
         if (done) return;
         frame = requestAnimationFrame(draw);
         if (document.hidden || now - last < 34) return;
-        if (moving && drag.current === null && last)
+        if (running.current && drag.current === null && last)
           spin.current += Math.min(80, now - last) * 0.0017;
         last = now;
         const angle = spin.current;
@@ -93,7 +115,7 @@ export function Globe({ still, enter }: { still: boolean; enter: () => void }) {
           const a = coords[i]!,
             u = a % w;
           const px = (a + offset - (u + offset >= w ? w : 0)) * 4,
-            other = px + 4 === pixels.length ? 0 : px + 4;
+            other = (u + offset) % w === w - 1 ? px - 4 * (w - 1) : px + 4;
           const k = light[i]!,
             f = air[i]!;
           const r = pixels[px]! * (1 - fraction) + pixels[other]! * fraction;
@@ -106,16 +128,20 @@ export function Globe({ still, enter }: { still: boolean; enter: () => void }) {
           d[4 * i + 2] = k * (b * 0.84 + 0.14 * g) + f * 320 + 6;
         }
         ctx!.putImageData(out, 0, 0);
-        const delta = (79 - angle) * rad,
-          lat = 12.5 * rad;
-        const x = Math.sin(delta) * Math.cos(lat),
-          y = Math.sin(lat) * c - Math.cos(lat) * Math.cos(delta) * s;
-        if (pin.current) {
-          pin.current.style.left = 50 + x * 50 + "%";
-          pin.current.style.top = 50 - y * 50 + "%";
-          pin.current.hidden =
-            Math.cos(lat) * Math.cos(delta) * c + Math.sin(lat) * s < 0.13;
-        }
+        points.forEach(({ lon, lat }, i) => {
+          const node = pins.current[i];
+          if (!node) return;
+          const delta = (lon - angle) * rad,
+            phi = lat * rad;
+          const x = Math.sin(delta) * Math.cos(phi),
+            y = Math.sin(phi) * c - Math.cos(phi) * Math.cos(delta) * s;
+          node.style.left = 50 + x * 50 + "%";
+          node.style.top = 50 - y * 50 + "%";
+          node.hidden =
+            Math.cos(phi) * Math.cos(delta) * c + Math.sin(phi) * s < 0.13;
+          node.classList.toggle("edgeWest", x < -0.45);
+          node.classList.toggle("edgeEast", x > 0.45);
+        });
       }
       draw(performance.now());
     };
@@ -124,37 +150,23 @@ export function Globe({ still, enter }: { still: boolean; enter: () => void }) {
       done = true;
       cancelAnimationFrame(frame);
     };
-  }, [moving]);
+  }, [points]);
   const rotate = (n: number) => {
     setMoving(false);
     spin.current += n;
   };
   return (
-    <section className="atlas wide">
+    <section
+      className={"atlas wide" + (panel ? " offset" : "")}
+      aria-label="Interactive globe"
+    >
       <div className="stars" />
-      <div className="atlasText">
-        <div className="kicker">
-          <span />
-          Planetary view
-        </div>
-        <h1>
-          The water <br />
-          planet<em>.</em>
-        </h1>
-        <p>
-          Rotate Earth and follow the marker to southern India. The two basins
-          in this region are fictional examples.
-        </p>
-        <button className="pill" onClick={enter}>
-          Explore basins <ArrowUpRight size={18} />
-        </button>
-      </div>
       <div className="orbitView">
         <div className="sphere" style={{ transform: "scale(" + zoom + ")" }}>
           <canvas
             ref={earth}
-            width={740}
-            height={740}
+            width={1024}
+            height={1024}
             tabIndex={0}
             aria-label="Earth. Drag or use left and right arrow keys to rotate."
             onKeyDown={(e) => {
@@ -178,18 +190,30 @@ export function Globe({ still, enter }: { still: boolean; enter: () => void }) {
             }}
             onLostPointerCapture={() => (drag.current = null)}
           />
-          <button
-            ref={pin}
-            className="locator"
-            aria-label="Open the fictional basin map"
-            onClick={enter}
-          >
-            <span>Demo basins ↗</span>
-          </button>
+          {points.map((point, i) => (
+            <button
+              key={point.id}
+              className={"geoPoint point" + i}
+              ref={(node) => {
+                pins.current[i] = node;
+              }}
+              aria-label={"Select " + point.name}
+              aria-pressed={region === point.id}
+              onClick={() => {
+                setMoving(false);
+                select(point.id);
+              }}
+            >
+              <span className="pointTag">
+                {point.name}
+                <strong>{readings[i]}</strong>
+              </span>
+            </button>
+          ))}
         </div>
         {offline && (
           <p role="alert">
-            Earth texture unavailable. The basin explorer is still available.
+            Earth texture unavailable. Select a basin in Explore.
           </p>
         )}
         <output>

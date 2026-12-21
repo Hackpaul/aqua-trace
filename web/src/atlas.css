@@ -57,7 +57,7 @@ body {
   color: var(--aqua);
   font-style: normal;
 }
-.wide button:not(.locator) {
+.wide button:not(.geoPoint) {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -71,7 +71,7 @@ body {
     transform 0.32s,
     background 0.32s;
 }
-.wide button:not(.locator, .pill):hover {
+.wide button:not(.geoPoint, .pill):hover {
   background: #ffffff32;
   transform: translateY(-3px);
 }

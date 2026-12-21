@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 test("classroom walkthrough", async ({ page }, info) => {
-  await page.goto("/");
+  await page.goto("/#/explore");
   await expect(
     page.getByRole("heading", { name: "Basin explorer" }),
   ).toBeVisible();
@@ -84,14 +84,16 @@ test("zero, missing and corrected ranges", async ({ page }) => {
   await page.goto("/#/explore?month=2021-03");
   await expect(page.locator(".number").first()).toHaveText("Unavailable");
   await page.goto("/#/explore?from=2022-01&to=2020-01");
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Unsupported filters" }),
+  ).toBeVisible();
   await expect(page.getByLabel("To", { exact: true })).toHaveValue("2022-12");
 });
 test("retry recovers after bad manifest", async ({ page }) => {
   await page.route("**/manifest.json", (route) => route.fulfill({ json: {} }), {
     times: 1,
   });
-  await page.goto("/");
+  await page.goto("/#/explore");
   await page.getByText("Retry").click();
   await expect(
     page.getByRole("heading", { name: "Basin explorer" }),
@@ -121,7 +123,7 @@ test("the SVG storage path breaks at the absent month", async ({ page }) => {
 test("animated overview shares playback, basin and scroll state", async ({
   page,
 }, info) => {
-  await page.goto("/");
+  await page.goto("/#/overview");
   await expect(page.locator(".scene")).toBeVisible();
   await page.waitForTimeout(1650);
   await page.screenshot({ path: info.outputPath("overview.png") });
@@ -138,14 +140,14 @@ test("animated overview shares playback, basin and scroll state", async ({
   await expect(page.locator(".number").first()).toHaveText("+26 mm");
   await page.waitForTimeout(1100);
   await page.screenshot({ path: info.outputPath("explorer.png") });
-  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await page.getByRole("link", { name: "Landscape", exact: true }).click();
   await expect(page.locator(".scene h1")).toBeInViewport();
 });
 test("reduced motion disables autonomous effects without blocking navigation", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/#/overview");
   await expect(page.locator(".site")).toHaveClass(/still/);
   await expect(page.locator(".beacon")).toHaveCSS("animation-name", "none");
   await page.getByLabel("Overview month").press("Home");
@@ -173,7 +175,7 @@ test("world, underwater video and aquifer walkthrough", async ({
     await page.screenshot({ path: info.outputPath(name + ".png") });
   };
   await shot("globe");
-  await page.locator(".locator").click();
+  await page.getByText("Basin details").click();
   await expect(page.locator(".explorerTitle")).toBeInViewport();
   await expect
     .poll(() =>
@@ -205,4 +207,64 @@ test("world, underwater video and aquifer walkthrough", async ({
   await shot("sources");
   await page.getByRole("button", { name: "Data guide" }).click();
   await expect(page.locator(".dataSheet")).toBeInViewport();
+});
+
+test("the default globe drives every basin view", async ({ page }, info) => {
+  await page.goto("/");
+  await expect(page.locator(".inspector h1")).toHaveText("Amber Bend");
+  await expect(page.locator(".point0 strong")).toHaveText("+28 mm");
+  await expect(page.locator(".point1 strong")).toHaveText("+35 mm");
+  await page.waitForTimeout(1200);
+  await page.screenshot({
+    path: info.outputPath("landing.png"),
+    fullPage: true,
+  });
+  const globe = await page.locator(".sphere canvas").elementHandle();
+  await page.getByLabel("Select Reed Vale").locator(".pointTag").click();
+  await expect(page.locator(".inspector h1")).toHaveText("Reed Vale");
+  await expect(page.locator(".signalList")).toContainText("10.25 m");
+  await expect(page.locator(".signalList")).toContainText("91 mm/month");
+  await expect(page.locator(".signalList")).toContainText("+35 mm");
+  await page.getByRole("button", { name: /Well depth/ }).click();
+  await expect(page.locator(".point1 strong")).toHaveText("10.25 m");
+  await page.getByLabel("Next month").click();
+  await expect(page.locator(".point1 strong")).toHaveText("No reading");
+  await page.getByLabel("Previous month").click();
+  const csv = await download(page);
+  expect(csv).toContain("2022-10,r2,depth,10.25,m,ok");
+  await page.getByText("Basin details").click();
+  await expect(page.getByLabel("Basin", { exact: true })).toHaveValue("r2");
+  await expect(page.getByLabel("Metric", { exact: true })).toHaveValue("depth");
+  expect(await download(page)).toEqual(csv);
+  expect(
+    await globe!.evaluate(
+      (el) => el === document.querySelector(".sphere canvas"),
+    ),
+  ).toBe(true);
+  await page.getByLabel("Close panel").click();
+  await expect(page.locator(".point1 strong")).toHaveText("10.25 m");
+  await page.reload();
+  await expect(page.locator(".inspector h1")).toHaveText("Reed Vale");
+  await page.getByLabel("Select Amber Bend").press("Enter");
+  await expect(page.locator(".inspector h1")).toHaveText("Amber Bend");
+  await page.goBack();
+  await expect(page.locator(".inspector h1")).toHaveText("Reed Vale");
+  for (let i = 0; i < 5; i++) await page.getByLabel("Rotate east").click();
+  await expect(page.locator(".geoPoint:visible")).toHaveCount(0);
+  await page.getByLabel("Center demo basins").click();
+  await expect(page.locator(".geoPoint:visible")).toHaveCount(2);
+});
+test("globe timeline preserves zero, gaps and selected metric during playback", async ({
+  page,
+}) => {
+  await page.goto("/#/globe?month=2020-01");
+  await expect(page.locator(".point0 strong")).toHaveText("0 mm");
+  await page.getByLabel("Play timeline").click();
+  await expect(page.locator(".point0 strong")).toHaveText("-8 mm");
+  await page.getByLabel("Pause timeline").click();
+  await page.goto("/#/globe?month=2021-03");
+  await expect(page.locator(".signalList strong").first()).toHaveText(
+    "No reading",
+  );
+  await expect(page.locator(".point0 strong")).toHaveText("No reading");
 });

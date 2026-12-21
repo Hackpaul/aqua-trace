@@ -162,8 +162,6 @@ export function Scene({
   playing,
   play,
 }: Props) {
-  const index = months.indexOf(row.month);
-  const [touch, setTouch] = useState(false);
   return (
     <section className="scene" aria-label="Overview">
       <River still={still} />
@@ -214,68 +212,82 @@ export function Scene({
         </span>
         <span className="measureLabel">{names[row.metric]}</span>
       </button>
-      <div className="ticker">
-        <button
-          className="round"
-          aria-label={playing ? "Pause timeline" : "Play timeline"}
-          disabled={months.length === 1}
-          onClick={play}
-        >
-          {playing ? (
-            <Pause size={16} fill="currentColor" />
-          ) : (
-            <Play size={16} fill="currentColor" />
-          )}
-        </button>
-        <strong key={row.month}>{date(row.month)}</strong>
-        <div className={"track" + (touch ? " scrubbing" : "")}>
-          <div className="rail">
-            <div
-              style={{
-                width: (index / Math.max(months.length - 1, 1)) * 100 + "%",
-              }}
-            />
-          </div>
-          <div className="ticks">
-            {months.map((m, i) => (
-              <span key={m} className={i <= index ? "past" : ""} />
-            ))}
-          </div>
-          <input
-            type="range"
-            aria-label="Overview month"
-            aria-valuetext={date(row.month)}
-            min="0"
-            max={months.length - 1}
-            value={index}
-            onPointerDown={() => setTouch(true)}
-            onPointerUp={() => setTouch(false)}
-            onChange={(e) => change(months[Number(e.target.value)]!)}
+      <Ticker {...{ months, row, change, playing, play }} />
+    </section>
+  );
+}
+
+export function Ticker({
+  months,
+  row,
+  change,
+  playing,
+  play,
+}: Pick<Props, "months" | "row" | "change" | "playing" | "play">) {
+  const index = months.indexOf(row.month);
+  const [touch, setTouch] = useState(false);
+  return (
+    <div className="ticker">
+      <button
+        className="round"
+        aria-label={playing ? "Pause timeline" : "Play timeline"}
+        disabled={months.length === 1}
+        onClick={play}
+      >
+        {playing ? (
+          <Pause size={16} fill="currentColor" />
+        ) : (
+          <Play size={16} fill="currentColor" />
+        )}
+      </button>
+      <strong key={row.month}>{date(row.month)}</strong>
+      <div className={"track" + (touch ? " scrubbing" : "")}>
+        <div className="rail">
+          <div
+            style={{
+              width: (index / Math.max(months.length - 1, 1)) * 100 + "%",
+            }}
           />
-          <div className="ends">
-            <span>{date(months[0]!)}</span>
-            <span>{date(months.at(-1)!)}</span>
-          </div>
         </div>
-        <div className="step">
-          <button
-            className="round"
-            aria-label="Previous month"
-            disabled={!index}
-            onClick={() => change(months[index - 1]!)}
-          >
-            <ChevronLeft size={19} />
-          </button>
-          <button
-            className="round"
-            aria-label="Next month"
-            disabled={index === months.length - 1}
-            onClick={() => change(months[index + 1]!)}
-          >
-            <ChevronRight size={19} />
-          </button>
+        <div className="ticks">
+          {months.map((m, i) => (
+            <span key={m} className={i <= index ? "past" : ""} />
+          ))}
+        </div>
+        <input
+          type="range"
+          aria-label="Overview month"
+          aria-valuetext={date(row.month)}
+          min="0"
+          max={months.length - 1}
+          value={index}
+          onPointerDown={() => setTouch(true)}
+          onPointerUp={() => setTouch(false)}
+          onChange={(e) => change(months[Number(e.target.value)]!)}
+        />
+        <div className="ends">
+          <span>{date(months[0]!)}</span>
+          <span>{date(months.at(-1)!)}</span>
         </div>
       </div>
-    </section>
+      <div className="step">
+        <button
+          className="round"
+          aria-label="Previous month"
+          disabled={!index}
+          onClick={() => change(months[index - 1]!)}
+        >
+          <ChevronLeft size={19} />
+        </button>
+        <button
+          className="round"
+          aria-label="Next month"
+          disabled={index === months.length - 1}
+          onClick={() => change(months[index + 1]!)}
+        >
+          <ChevronRight size={19} />
+        </button>
+      </div>
+    </div>
   );
 }
