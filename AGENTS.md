@@ -36,11 +36,11 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 
 ### Globe-first revision requested before Phase 2
 
-- [ ] G1 Make the large interactive Earth the default view. Keep it mounted behind every tool and preserve previous deep links.
-- [ ] G2 Project a point for each demo basin from its polygon. Separate nearby labels, select by click or keyboard and verify that hidden points stay on the far side.
-- [ ] G3 Bind the selected region, month and metric to on-globe readings, timeline playback, linked charts and CSV. Test zero, gaps and changes of basin.
-- [ ] G4 Bring the local map, filters, records, river scene, film, well gauge, Methods and Sources into the globe workspace. Verify close, back and share behavior.
-- [ ] G5 Test desktop and mobile layouts, inspect the visible laptop view, save screenshots and update the Windows ZIP. Preserve pending native Windows and CI checks.
+- [x] G1 Make the large interactive Earth the default view. Keep it mounted behind every tool and preserve previous deep links.
+- [x] G2 Project a point for each demo basin from its polygon. Separate nearby labels, select by click or keyboard and verify that hidden points stay on the far side.
+- [x] G3 Bind the selected region, month and metric to on-globe readings, timeline playback, linked charts and CSV. Test zero, gaps and changes of basin.
+- [x] G4 Bring the local map, filters, records, river scene, film, well gauge, Methods and Sources into the globe workspace. Verify close, back and share behavior.
+- [x] G5 Test desktop and mobile layouts, inspect the visible laptop view, save screenshots and update the Windows ZIP. Preserve pending native Windows and CI checks.
 
 ## Phase 2 — Regional pilot
 
@@ -121,3 +121,11 @@ Append one entry per completed or blocked ID.
 
 - Viewed the globe, video, dashboard, depth gauge and satellite scene in visible Chromium on the connected desktop at 1920 × 961. Observed the 1280 × 640 water video playing. Moving from October to November 2022 cleared the missing well reading.
 - Both 390 and 1440 px walkthroughs passed including globe keyboard rotation, zoom, marker, video pause, fullscreen, depth playback and source guide. See tests/screenshots. Build, lint, 14 Playwright tests, 7 Vitest tests and 2 setup tests passed. This is still a synthetic classroom demo.
+
+### Globe-first revision | 360d845
+
+- G1 | 2026-12-21 | npm run e2e verified default Earth and persisted canvas identity while opening Explore. Existing tool links still work.
+- G2 | 2026-12-21 | web/src/points.ts and web/e2e/home.spec.ts. Point selection by label and Enter, hidden hemisphere after five east turns and center recovery passed at both widths.
+- G3 | 2026-12-21 | npm run e2e verified October Reed Vale well depth 10.25 m in CSV, November gap, January 2020 zero and playback. Compared both exports.
+- G4 | 2026-12-21 | All tool walkthroughs passed including video, Methods, Sources, Landscape, close, refresh and Back. Inspected the same tools on the connected desktop.
+- G5 | 2026-12-21 | Visible Chromium at 1920 × 961. See tests/screenshots for 390 and 1440 px checks. Lint, build, 18 Playwright, 7 Vitest and 2 Python tests passed. git archive and python3 -m zipfile -t verified the Windows source ZIP. Native Windows and workflow checks remain pending.
