@@ -10,18 +10,11 @@ Design for third-year ECE teams. Each student should be able to clone the same r
 
 ### First launch contract
 
-These commands are Phase 1 deliverables. They become available after the setup tasks pass.
+Support Windows student laptops only. Extract the ZIP first. After installing Node.js and Python, double-click Start AquaTrace.cmd for the local production preview. Open the default browser automatically on the assigned loopback port. Keep the console open until Ctrl+C.
 
-1. Install Git, the documented Node LTS with npm and supported Python. Explain how to check each version and reopen the terminal after PATH changes.
-2. Run `git clone https://github.com/Hackpaul/aqua-trace.git` and then `cd aqua-trace`. For team experiments check out the same tag or commit.
-3. Run the command for the laptop from the repository root.
+For development, run `.\setup.ps1` in PowerShell. Use `-Check` for a build without a server and `-Smoke` for an automatic launch check. Keep browser opening disabled in CI.
 
-| Platform | Install and launch demo | Verify and exit |
-|---|---|---|
-| Windows PowerShell | `.\setup.ps1` | `.\setup.ps1 -Check` |
-| Linux or macOS | `bash setup.sh` | `bash setup.sh --check` |
-
-Keep both wrappers thin. Delegate to one standard-library Python entry point in scripts/ using the detected interpreter. Resolve paths relative to the script, handle spaces and propagate errors. Check prerequisites before changing files. Explain missing tools, incompatible versions, blocked script execution and busy ports without modifying machine-wide settings. Document direct Python invocation if PowerShell scripts are disabled.
+Keep the Windows launchers thin. Delegate to one standard-library Python entry point in scripts/ using the detected interpreter. Resolve paths relative to the script, handle spaces and propagate errors. Check prerequisites before changing files. Explain missing tools, incompatible versions, blocked script execution and busy ports without modifying machine-wide settings. Document direct Python invocation if PowerShell scripts are disabled.
 
 Install locked web dependencies with npm ci on first use or lock changes. Generate deterministic fixtures locally. Start Vite on loopback only, print the actual URL and show how to stop with Ctrl+C. Check mode verifies installed versions, fixture validity and the production build without starting a persistent server. Repeat runs must preserve data and local configuration. First installation needs internet. Provide a local preview of the built demo that works disconnected with bundled assets, local polygons and no provider credentials.
 

@@ -19,7 +19,7 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [x] 1.05 Define manifest and observation JSON schemas. Test rejection of unknown units and malformed dates.
 - [x] 1.06 Generate two fictional polygons and 36 months of deterministic demo data. Include a gap, zero and negative anomaly. Verify repeatable output.
 - [x] 1.06a Implement shared setup and check modes. Test missing prerequisites, paths with spaces, a busy port and a second run that preserves local files.
-- [ ] 1.06b Add setup.ps1 and setup.sh at the root. Verify launch, printed loopback URL, clean shutdown and check mode on Windows, Linux and macOS.
+- [ ] 1.06b Verify Start AquaTrace.cmd and setup.ps1 on Windows, including browser launch, printed local URL, clean shutdown and check mode.
 - [x] 1.06c Write a student quickstart in README with clone commands, prerequisites, troubleshooting and offline preview. Verify the demo runs disconnected after installation.
 - [x] 1.07 Implement release loading and runtime validation. Test invalid schema, timeout and retry.
 - [x] 1.08 Build responsive navigation and persistent demo label. Verify direct links to all views.
@@ -31,13 +31,13 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [x] 1.14 Add Methods and Sources views. Explain synthetic values and storage versus depth.
 - [x] 1.14a Add the ECE smoothing demonstration. Test the guide’s five-sample example and confirm the raw CSV is unchanged.
 - [ ] 1.15 Configure GitHub Actions to lint, type-check, test and build without credentials. Verify a passing run.
-- [ ] 1.15a Run setup checks in a three-OS CI matrix. Verify a second student can start from a fresh Windows clone with no private config. Record OS and commit.
+- [ ] 1.15a Run setup checks on a Windows CI runner. Verify a second student can start from a fresh Windows clone with no private config. Record OS and commit.
 - [x] 1.16 Gate — Follow README from scratch. Select both regions, share a filtered URL and download matching data at 390 and 1440 px. Save screenshots.
 
 ## Phase 2 — Regional pilot
 
 - [ ] 2.01 Initialize uv project and lock scientific dependencies. Run pytest and Ruff in CI.
-- [ ] 2.01a Add opt-in science setup to both wrappers. Verify isolated locked install, ignored data paths and a credential-free CPU fixture.
+- [ ] 2.01a Add opt-in science setup to the Windows setup script. Verify isolated locked install, ignored data paths and a credential-free CPU fixture.
 - [ ] 2.02 Inventory candidate products, usage rights, access, sample files, dates and spatial support. Document permitted outputs per provider.
 - [ ] 2.03 Choose one supported Indian basin and versioned boundary. Validate geometry, attribution and overlapping observation dates.
 - [ ] 2.04 Freeze pilot config with units, baseline, coverage rules, seasons, holdout and source versions. Test invalid settings.
@@ -97,8 +97,9 @@ Append one entry per completed or blocked ID.
 - 1.14a | 2026-12-21 | 5c44990 | web/src/data.test.ts verified the five-point example. web/e2e/home.spec.ts showed identical CSV before and after smoothing.
 - 1.16 | 2026-12-21 | 5c44990 | Clean Linux GitHub clone, bash setup.sh --check and --smoke, python3 -m unittest discover tests (2), npm run lint, npm test (7), npm run e2e (8). Both basins, share URL and CSV passed at 390 and 1440 px. See tests/screenshots/390.png and 1440.png. Cross-platform verification still outstanding under 1.06b and 1.15a.
 
-### Pending verification after the Linux walkthrough
+### Windows-only student setup
 
-- 1.06b | 2026-12-21 | Linux launch and shutdown passed at 5c44990. Run setup.ps1 on Windows and setup.sh on macOS in check, launch and shutdown modes. Record printed URLs and exit results.
-- 1.15 | 2026-12-21 | GitHub refused workflow creation with the saved token and GitHub app. A maintainer with workflow write access must move tests/demo-workflow.yml to .github/workflows/demo.yml and verify a passing Actions run.
-- 1.15a | 2026-12-21 | After activation record the three OS results and have a second student independently run the README from a fresh Windows clone. Record commit and Windows version without private configuration.
+- 1.06b | The student launcher is Start AquaTrace.cmd. Test double-click startup, PowerShell check mode, the printed loopback URL and Ctrl+C on Windows. The earlier development machine results above are historical.
+- 1.15 | A maintainer with workflow write access must move tests/demo-workflow.yml to .github/workflows/demo.yml and verify a passing Actions run.
+- 1.15a | Record the Windows CI run and a second student's fresh Windows checkout with no private configuration. Record Windows version and commit.
+- Screen check | Opened the desktop browser at 1920 × 961 on the connected Linux machine. Selected Reed Vale, toggled the three-month mean, visited Methods and returned to Amber Bend. Native Windows verification remains open.

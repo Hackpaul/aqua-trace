@@ -4,11 +4,11 @@ $arguments = @((Join-Path $PSScriptRoot 'scripts/setup.py'))
 if ($Check) { $arguments += '--check' }
 if ($Preview) { $arguments += '--preview' }
 if ($Smoke) { $arguments += '--smoke' }
-if (Get-Command python -ErrorAction SilentlyContinue) {
-    & python @arguments
-} elseif (Get-Command py -ErrorAction SilentlyContinue) {
-    & py -3 @arguments
+if (Get-Command py.exe -ErrorAction SilentlyContinue) {
+    & py.exe -3 @arguments
+} elseif (Get-Command python.exe -ErrorAction SilentlyContinue) {
+    & python.exe @arguments
 } else {
-    throw 'Install Python 3.12–3.15 and reopen PowerShell.'
+    throw 'Install Python 3.12-3.15 and reopen PowerShell.'
 }
 exit $LASTEXITCODE

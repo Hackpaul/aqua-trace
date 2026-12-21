@@ -4,11 +4,7 @@ permissions:
   contents: read
 jobs:
   student:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -21,26 +17,17 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover tests
-      - if: runner.os == 'Windows'
-        run: |
-          ./setup.ps1 -Check
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./setup.ps1 -Smoke
-      - if: runner.os != 'Windows'
-        run: |
-          bash setup.sh --check
-          bash setup.sh --smoke
+      - run: ./setup.ps1 -Check
+      - run: ./setup.ps1 -Smoke
       - working-directory: web
         run: npm run lint
       - working-directory: web
         run: npm test
-      - if: runner.os == 'Linux'
-        working-directory: web
-        run: |
-          npx playwright install --with-deps chromium --only-shell
-          npm run e2e
-      - if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v4
+      - working-directory: web
+        run: npx playwright install chromium --only-shell
+      - working-directory: web
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
         with:
-          name: dashboard
+          name: windows-dashboard
           path: web/test-results/**/*.png
