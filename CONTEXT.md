@@ -8,8 +8,8 @@
 
 - Repository [Hackpaul/aqua-trace](https://github.com/Hackpaul/aqua-trace). Check the Git identity and use the Hackpaul account for authorized writes.
 - At handoff, [draft PR #3](https://github.com/Hackpaul/aqua-trace/pull/3) carries the application on `phase1/01-runtime-versions` at `8d47161` into `main`. The last globe implementation commit is `360d845`. Main alone did not yet contain the app.
-- [Documentation PR lookup](https://github.com/Hackpaul/aqua-trace/pulls?q=is%3Apr+head%3Adocs%2Fgithub-resume) for `docs/github-resume` targets the Phase 1 branch. It contains the pending Phase 2 plan and this handoff. Merge the documentation into the Phase 1 branch first so PR #3 includes it when merged. If #3 lands first, check the diff against main and retarget or recreate the documentation PR as needed. Do not merge without authorization.
-- Last task **DOC-HANDOFF**. Added the resume file and three-file update rule. Preserved all existing checklist states and added 16 unchecked Phase 2 tasks. No application or dataset changes. The PR diff should contain only the three root Markdown files.
+- [Open documentation PR #4](https://github.com/Hackpaul/aqua-trace/pull/4) for `docs/github-resume` targets the Phase 1 branch. It contains the pending Phase 2 plan and this handoff. Merge the documentation into the Phase 1 branch first so PR #3 includes it when merged. If #3 lands first, check the diff against main and retarget or recreate the documentation PR as needed. Do not merge without authorization.
+- Last task **DOC-HANDOFF**. Added the resume file and three-file update rule. Preserved all existing checklist states and added 16 unchecked Phase 2 tasks. No application or dataset changes. The GitHub PR file list was verified to contain only the three root Markdown files.
 
 ### Resume safely
 

@@ -10,7 +10,7 @@ Start with [AGENTS.md](AGENTS.md) for execution order. This document describes t
 
 ### Architecture impact log
 
-- 2026-12-21 · DOC-HANDOFF · Added the three-file GitHub workflow and the planned Phase 2 camera, visual effects and computation design. Runtime behavior remains unchanged. The new Phase 2 tasks are unimplemented.
+- 2026-12-21 · DOC-HANDOFF · Added the three-file GitHub workflow and the planned Phase 2 camera, visual effects and computation design. Runtime behavior remains unchanged. The new Phase 2 tasks are unimplemented. [PR #4](https://github.com/Hackpaul/aqua-trace/pull/4) targets the application branch of [PR #3](https://github.com/Hackpaul/aqua-trace/pull/3).
 
 **Research question.** Across a large Indian basin, when do satellite storage changes and independent well observations agree, and how do seasonal rainfall patterns relate to their differences?
 
