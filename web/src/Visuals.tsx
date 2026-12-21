@@ -170,6 +170,7 @@ export function Chart({
   mini?: boolean;
   pick?: (m: string) => void;
 }) {
+  const activeMonth = mini ? "" : month;
   const target = useRef<HTMLDivElement>(null);
   const metric = series[0]!.metric;
   const values = series.map((r) => r.value);
@@ -185,6 +186,10 @@ export function Chart({
       (number | null)[],
     ];
     const chart = ec.init(target.current!, undefined, { renderer: "svg" });
+    if (!mini && target.current?.closest(".graph")) {
+      chart.group = "basin-trends";
+      ec.connect(chart.group);
+    }
     const color = colors[metric];
     const bars = metric === "rainfall";
     const dot = metric === "depth";
@@ -216,18 +221,33 @@ export function Chart({
             symbol: "none",
             label: { show: false },
             lineStyle: { color: "#567280", type: "dashed" },
-            data: [{ xAxis: month }],
+            data: [{ xAxis: activeMonth }],
           },
     };
     chart.setOption({
-      animation: false,
+      animation:
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !target.current?.closest(".still"),
+      animationDuration: mini ? 420 : 700,
+      animationDurationUpdate: 250,
+      animationEasing: "cubicOut",
       grid: {
         left: mini ? 4 : 42,
         right: mini ? 4 : 25,
         top: mini ? 4 : 10,
         bottom: mini ? 4 : 25,
       },
-      tooltip: mini ? undefined : { trigger: "axis", renderMode: "richText" },
+      tooltip: mini
+        ? undefined
+        : {
+            trigger: "axis",
+            renderMode: "richText",
+            confine: true,
+            backgroundColor: "#102e32",
+            borderWidth: 0,
+            textStyle: { color: "#f4fffb", fontSize: 12 },
+            axisPointer: { lineStyle: { color: color, type: "solid" } },
+          },
       xAxis: {
         show: !mini,
         type: "category",
@@ -274,7 +294,13 @@ export function Chart({
       observer.disconnect();
       chart.dispose();
     };
-  }, [signature, metric, month, mean, mini]);
+  }, [signature, metric, mean, mini]);
+  useEffect(() => {
+    if (!mini && target.current)
+      ec.getInstanceByDom(target.current)?.setOption({
+        series: [{ markLine: { data: [{ xAxis: activeMonth }] } }],
+      });
+  }, [activeMonth, mini]);
   return (
     <div ref={target} className={mini ? "spark" : "plot"} aria-hidden="true" />
   );

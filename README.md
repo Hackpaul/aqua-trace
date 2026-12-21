@@ -28,6 +28,10 @@ The proposed Windows CI workflow is in tests/demo-workflow.yml. A maintainer wit
 
 See the [checklist](AGENTS.md) and [architecture](ARCHITECTURE.md).
 
+## Animated overview
+
+Press Play beside the month, drag the timeline or use the arrow buttons. Click the floating basin reading to switch between Amber Bend and Reed Vale. Choose **Explore basins** to inspect the same month in the map, charts and table. Use the sparkle button to reduce motion. The illustrated river and moving particles are decorative. Only the synthetic demo records drive the values.
+
 ## Classroom walkthrough
 
 1. Select Reed Vale on the map or use the Basin dropdown. Choose Storage anomaly.

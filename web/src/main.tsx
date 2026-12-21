@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useLayoutEffect, useRef } from "react";
 import {
   HashRouter,
   NavLink,
@@ -8,9 +8,10 @@ import {
 } from "react-router-dom";
 import {
   Waves,
-  MapPinned,
-  BookOpen,
-  Database,
+  Play,
+  Pause,
+  ArrowUp,
+  Sparkles,
   Download,
   ChevronLeft,
   ChevronRight,
@@ -20,7 +21,6 @@ import {
   MapPin,
   CalendarDays,
   Table2,
-  FlaskConical,
 } from "lucide-react";
 import {
   load,
@@ -34,13 +34,8 @@ import { BasinMap, Chart, colors, names } from "./Visuals";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
 
+import { Scene, date, reduced } from "./Scene";
 const icons = { tws: Waves, depth: ArrowDownToLine, rainfall: CloudRain };
-const date = (s: string) =>
-  new Date(s + "-01T00:00:00Z").toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 function App() {
   const [attempt, retry] = useState(0);
   const [error, fail] = useState(false);
@@ -83,9 +78,55 @@ function Dashboard({ data }: { data: Release }) {
   const navigate = useNavigate();
   const [notice, setNotice] = useState(false);
   const q = new URLSearchParams(search);
-  const view = ["/methods", "/sources"].includes(pathname)
-    ? pathname
-    : "/explore";
+  const view =
+    pathname === "/methods" || pathname === "/sources"
+      ? pathname
+      : pathname === "/explore"
+        ? "/explore"
+        : "/";
+  const basins = view === "/" || view === "/explore";
+  const [playing, setPlaying] = useState(false);
+  const [still, setStill] = useState(reduced);
+  useEffect(() => {
+    const pref = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setStill(pref.matches);
+      if (pref.matches) setPlaying(false);
+    };
+    pref.addEventListener("change", sync);
+    return () => pref.removeEventListener("change", sync);
+  }, []);
+  const [below, setBelow] = useState(view === "/explore");
+  const first = useRef(true);
+  const scrollToView = (explorer: boolean, animate = true) => {
+    const top = explorer
+      ? (document.querySelector(".scene")?.clientHeight ?? 0)
+      : 0;
+    window.scrollTo({
+      top,
+      behavior: animate && !reduced() && !still ? "smooth" : "instant",
+    });
+  };
+  useLayoutEffect(() => {
+    scrollToView(
+      view === "/explore",
+      !first.current && basins && !!document.querySelector(".scene"),
+    );
+    first.current = false;
+    if (!basins) setPlaying(false);
+    const onScroll = () => setBelow(window.scrollY > window.innerHeight * 0.55);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [view]);
+  useEffect(() => {
+    const stop = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener("visibilitychange", stop);
+    return () => document.removeEventListener("visibilitychange", stop);
+  }, []);
+
   const region = meta.regions.find((r) => r === q.get("region")) ?? "r1";
   const metric = metrics.find((m) => m === q.get("metric")) ?? "tws";
   const from = months.find((m) => m === q.get("from")) ?? meta.start;
@@ -114,7 +155,24 @@ function Dashboard({ data }: { data: Release }) {
       navigate(url, { replace: true });
     }
   }, [url, pathname, search, navigate, query]);
+  const changeMonth = (m: string, automatic = false) => {
+    if (!automatic) setPlaying(false);
+    navigate(view + "?" + new URLSearchParams({ ...params, month: m }), {
+      replace: true,
+    });
+  };
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(
+      () =>
+        changeMonth(range[(range.indexOf(month) + 1) % range.length]!, true),
+      1100,
+    );
+    return () => clearTimeout(timer);
+  }, [playing, month, query]);
+  const play = () => setPlaying((p) => !p);
   const update = (patch: Record<string, string>) => {
+    setPlaying(false);
     setNotice(false);
     navigate(view + "?" + new URLSearchParams({ ...params, ...patch }));
   };
@@ -145,10 +203,16 @@ function Dashboard({ data }: { data: Release }) {
     </label>
   );
   const links = [
-    ["/explore", "Explore", MapPinned],
-    ["/methods", "Methods", BookOpen],
-    ["/sources", "Sources", Database],
+    ["/", "Overview"],
+    ["/explore", "Explore"],
+    ["/methods", "Methods"],
+    ["/sources", "Sources"],
   ] as const;
+  const active = basins ? (below ? "/explore" : "/") : view;
+  const go = (path: string) => {
+    if (path === view) scrollToView(path === "/explore");
+    else navigate(path + query);
+  };
   const unit = meta.metrics[metric].unit;
   const exportLink = (
     <a
@@ -164,344 +228,403 @@ function Dashboard({ data }: { data: Release }) {
   );
   return (
     <>
-      <header>
-        <div className="wrap bar">
-          <div className="brand">
-            <Waves size={29} />
-            AquaTrace
+      <div className={still ? "site still" : "site"}>
+        <header className={!basins || below ? "solid" : ""}>
+          <div className="bar">
+            <button className="brand" onClick={() => go("/")}>
+              <Waves size={31} />
+              AquaTrace
+            </button>
+            <nav>
+              {links.map(([path, text]) => (
+                <a
+                  key={path}
+                  href={"#" + path + query}
+                  className={active === path ? "active" : ""}
+                  aria-current={active === path ? "page" : undefined}
+                  onClick={(e) => {
+                    if (!e.ctrlKey && !e.metaKey) {
+                      e.preventDefault();
+                      go(path);
+                    }
+                  }}
+                >
+                  {text}
+                </a>
+              ))}
+            </nav>
+            <span className="badge">
+              <i />
+              Synthetic demo
+            </span>
+            <button
+              className="motion"
+              title={still ? "Enable motion" : "Reduce motion"}
+              aria-label={still ? "Enable motion" : "Reduce motion"}
+              aria-pressed={still}
+              onClick={() => {
+                setStill(!still);
+                setPlaying(false);
+              }}
+            >
+              <Sparkles size={17} />
+            </button>
           </div>
-          <nav>
-            {links.map(([path, text, Icon]) => (
-              <NavLink key={path} to={path + query}>
-                <Icon size={16} />
-                {text}
-              </NavLink>
-            ))}
-          </nav>
-          <span className="badge">
-            <FlaskConical size={14} />
-            Synthetic demo
-          </span>
-        </div>
-      </header>
-      <main className="wrap">
-        {notice && (
-          <p role="status">
-            Unsupported filters were reset to the available demo range.
-          </p>
+        </header>
+        {basins && (
+          <Scene
+            months={range}
+            row={current}
+            basin={basin}
+            query={query}
+            still={still}
+            change={changeMonth}
+            explore={() => go("/explore")}
+            switchBasin={() =>
+              update({ region: region === "r1" ? "r2" : "r1" })
+            }
+            playing={playing}
+            play={play}
+          />
         )}
-        {view === "/explore" ? (
-          <>
-            <div className="heading">
-              <div>
-                <h1>Basin explorer</h1>
-                <p>
-                  Compare water storage, well depth and rainfall across two
-                  fictional basins.
-                </p>
+        <main className={"wrap " + (basins ? "workspace" : "document")}>
+          {notice && (
+            <p role="status">
+              Unsupported filters were reset to the available demo range.
+            </p>
+          )}
+          {basins ? (
+            <>
+              <div className="heading">
+                <div>
+                  <span className="eyebrow">01 / Analysis</span>
+                  <h2 className="explorerTitle">Basin explorer</h2>
+                  <p>
+                    Compare water storage, well depth and rainfall across two
+                    fictional basins.
+                  </p>
+                </div>
+                {exportLink}
               </div>
-              {exportLink}
-            </div>
-            <section className="filters" aria-label="Filters">
-              <label>
-                <MapPin size={16} />
-                Basin
-                <select
-                  aria-label="Basin"
-                  value={region}
-                  onChange={(e) => update({ region: e.target.value })}
-                >
-                  {geo.features.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.properties.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <Activity size={16} />
-                Metric
-                <select
-                  aria-label="Metric"
-                  value={metric}
-                  onChange={(e) => update({ metric: e.target.value })}
-                >
-                  {metrics.map((m) => (
-                    <option key={m} value={m}>
-                      {names[m]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {(["from", "to"] as const).map((key) => (
-                <label key={key}>
-                  <CalendarDays size={16} />
-                  {key === "from" ? "From" : "To"}
+              <section className="filters" aria-label="Filters">
+                <label>
+                  <MapPin size={16} />
+                  Basin
                   <select
-                    aria-label={key === "from" ? "From" : "To"}
-                    value={params[key]}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      update({
-                        [key]: value,
-                        month:
-                          (key === "from" && month < value) ||
-                          (key === "to" && month > value)
-                            ? value
-                            : month,
-                      });
-                    }}
+                    aria-label="Basin"
+                    value={region}
+                    onChange={(e) => update({ region: e.target.value })}
                   >
-                    {months.map((m) => (
-                      <option
-                        key={m}
-                        value={m}
-                        disabled={key === "from" ? m > to : m < from}
-                      >
-                        {date(m)}
+                    {geo.features.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.properties.name}
                       </option>
                     ))}
                   </select>
                 </label>
-              ))}
-            </section>
-            <div className="sectionline">
-              <h2>{basin}</h2>
-              <strong>{date(month)}</strong>
-            </div>
-            <div className="cards">
-              {metrics.map((m) => {
-                const list = series(m),
-                  row = list.find((r) => r.month === month)!,
-                  Icon = icons[m];
-                const last = list
-                  .filter((r) => r.month <= month && r.value !== null)
-                  .at(-1);
-                return (
-                  <button
-                    className="card"
-                    key={m}
-                    aria-pressed={metric === m}
-                    onClick={() => update({ metric: m })}
+                <label>
+                  <Activity size={16} />
+                  Metric
+                  <select
+                    aria-label="Metric"
+                    value={metric}
+                    onChange={(e) => update({ metric: e.target.value })}
                   >
-                    <span className="title">
-                      <Icon color={colors[m]} size={18} />
-                      {names[m]}
-                    </span>
-                    <span className="number">
-                      {row.value === null ? (
-                        "Unavailable"
-                      ) : (
-                        <>
-                          {row.value > 0 && m === "tws" ? "+" : ""}
-                          {row.value} <small>{row.unit}</small>
-                        </>
-                      )}
-                    </span>
-                    <span className="sub">
-                      {row.value === null
-                        ? last
-                          ? "Last observed " + date(last.month)
-                          : "No earlier data in range"
-                        : m === "depth"
-                          ? row.well_count + " wells · below ground"
-                          : m === "tws"
-                            ? "Relative to reference"
-                            : "Monthly total"}
-                    </span>
-                    {row.value !== null && (
-                      <Chart series={list} mini month={month} mean={false} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="panels">
-              <section className="panel">
-                <div className="panelhead">
-                  <h2>Basin map</h2>
-                  <span>
-                    {names[metric]} ({unit})
-                  </span>
-                </div>
-                <BasinMap
-                  data={data}
-                  region={region}
-                  metric={metric}
-                  month={month}
-                  select={(region) => update({ region })}
-                />
-                <div className="timeline">
-                  <div>
-                    <button
-                      aria-label="Previous observation"
-                      disabled={!prev}
-                      onClick={() => prev && update({ month: prev.month })}
+                    {metrics.map((m) => (
+                      <option key={m} value={m}>
+                        {names[m]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {(["from", "to"] as const).map((key) => (
+                  <label key={key}>
+                    <CalendarDays size={16} />
+                    {key === "from" ? "From" : "To"}
+                    <select
+                      aria-label={key === "from" ? "From" : "To"}
+                      value={params[key]}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        update({
+                          [key]: value,
+                          month:
+                            (key === "from" && month < value) ||
+                            (key === "to" && month > value)
+                              ? value
+                              : month,
+                        });
+                      }}
                     >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <strong>{date(month)}</strong>
-                    <button
-                      aria-label="Next observation"
-                      disabled={!next}
-                      onClick={() => next && update({ month: next.month })}
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                  <input
-                    type="range"
-                    aria-label="Month"
-                    aria-valuetext={date(month)}
-                    min="0"
-                    max={range.length - 1}
-                    value={range.indexOf(month)}
-                    onChange={(e) =>
-                      update({ month: range[Number(e.target.value)]! })
-                    }
-                  />
-                  <div>
-                    <span>{date(from)}</span>
-                    <span>{date(to)}</span>
-                  </div>
-                </div>
-              </section>
-              <section className="panel">
-                <div className="panelhead">
-                  <h2>Monthly trends</h2>
-                  {toggle}
-                </div>
-                {metrics.map((m) => (
-                  <div className="graph" key={m}>
-                    <b>
-                      <i style={{ background: colors[m] }} />
-                      {names[m]} ({meta.metrics[m].unit})
-                    </b>
-                    {m === "tws" && mean && <small> – – trailing mean</small>}
-                    <Chart
-                      series={series(m)}
-                      month={month}
-                      mean={mean}
-                      pick={(month) => update({ month })}
-                    />
-                  </div>
+                      {months.map((m) => (
+                        <option
+                          key={m}
+                          value={m}
+                          disabled={key === "from" ? m > to : m < from}
+                        >
+                          {date(m)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 ))}
               </section>
-            </div>
-            <section className="panel records">
-              <div className="panelhead">
-                <h2>
-                  <Table2 size={18} />
-                  Observations
-                </h2>
-                <span>
-                  {available.length} of {range.length} months available
-                </span>
+              <div className="sectionline">
+                <h2>{basin}</h2>
+                <strong>{date(month)}</strong>
               </div>
-              <p>
-                {basin} · {names[metric]} · {date(month)} ·{" "}
-                {current.value === null
-                  ? "Unavailable"
-                  : current.value + " " + unit}{" "}
-                · <NavLink to={"/methods" + query}>Method</NavLink> ·{" "}
-                <NavLink to={"/sources" + query}>Source</NavLink>
-              </p>
-              <div
-                className="scroll"
-                tabIndex={0}
-                role="region"
-                aria-label="Monthly values"
-              >
-                <table>
-                  <caption>
-                    {names[metric]} in {unit} · CSV includes this metric only
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th>Month</th>
-                      <th>Value ({unit})</th>
-                      <th>Status</th>
-                      <th>Coverage</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selected.map((r: Row) => (
-                      <tr
-                        key={r.month}
-                        className={r.month === month ? "active" : ""}
+              <div className="cards">
+                {metrics.map((m) => {
+                  const list = series(m),
+                    row = list.find((r) => r.month === month)!,
+                    Icon = icons[m];
+                  const last = list
+                    .filter((r) => r.month <= month && r.value !== null)
+                    .at(-1);
+                  return (
+                    <button
+                      className="card"
+                      key={m}
+                      aria-pressed={metric === m}
+                      onClick={() => update({ metric: m })}
+                    >
+                      <span className="title">
+                        <Icon color={colors[m]} size={18} />
+                        {names[m]}
+                      </span>
+                      <span key={region + month} className="number">
+                        {row.value === null ? (
+                          "Unavailable"
+                        ) : (
+                          <>
+                            {row.value > 0 && m === "tws" ? "+" : ""}
+                            {row.value} <small>{row.unit}</small>
+                          </>
+                        )}
+                      </span>
+                      <span className="sub">
+                        {row.value === null
+                          ? last
+                            ? "Last observed " + date(last.month)
+                            : "No earlier data in range"
+                          : m === "depth"
+                            ? row.well_count + " wells · below ground"
+                            : m === "tws"
+                              ? "Relative to reference"
+                              : "Monthly total"}
+                      </span>
+                      {row.value !== null && (
+                        <Chart series={list} mini month={month} mean={false} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="panels">
+                <section className="panel">
+                  <div className="panelhead">
+                    <h2>Basin map</h2>
+                    <span>
+                      {names[metric]} ({unit})
+                    </span>
+                  </div>
+                  <BasinMap
+                    data={data}
+                    region={region}
+                    metric={metric}
+                    month={month}
+                    select={(region) => update({ region })}
+                  />
+                  <div className="timeline">
+                    <div>
+                      <button
+                        aria-label="Previous observation"
+                        disabled={!prev}
+                        onClick={() => prev && update({ month: prev.month })}
                       >
-                        <th scope="row">{r.month}</th>
-                        <td>{r.value ?? "Unavailable"}</td>
-                        <td>{r.quality}</td>
-                        <td>
-                          {r.area_fraction === null
-                            ? r.well_count + " wells"
-                            : r.area_fraction * 100 + "%"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        <ChevronLeft size={18} />
+                      </button>
+                      <button
+                        className="run"
+                        aria-label={
+                          playing ? "Pause observations" : "Play observations"
+                        }
+                        disabled={range.length === 1}
+                        onClick={play}
+                      >
+                        {playing ? <Pause size={14} /> : <Play size={14} />}
+                        <strong>{date(month)}</strong>
+                      </button>
+                      <button
+                        aria-label="Next observation"
+                        disabled={!next}
+                        onClick={() => next && update({ month: next.month })}
+                      >
+                        <ChevronRight size={18} />
+                      </button>
+                    </div>
+                    <input
+                      type="range"
+                      aria-label="Month"
+                      aria-valuetext={date(month)}
+                      min="0"
+                      max={range.length - 1}
+                      value={range.indexOf(month)}
+                      onChange={(e) =>
+                        update({ month: range[Number(e.target.value)]! })
+                      }
+                    />
+                    <div>
+                      <span>{date(from)}</span>
+                      <span>{date(to)}</span>
+                    </div>
+                  </div>
+                </section>
+                <section className="panel">
+                  <div className="panelhead">
+                    <h2>Monthly trends</h2>
+                    {toggle}
+                  </div>
+                  {metrics.map((m) => (
+                    <div className="graph" key={m}>
+                      <b>
+                        <i style={{ background: colors[m] }} />
+                        {names[m]} ({meta.metrics[m].unit})
+                      </b>
+                      {m === "tws" && mean && <small> – – trailing mean</small>}
+                      <Chart
+                        series={series(m)}
+                        month={month}
+                        mean={mean}
+                        pick={(month) => update({ month })}
+                      />
+                    </div>
+                  ))}
+                </section>
               </div>
-            </section>
-          </>
-        ) : view === "/methods" ? (
-          <article>
-            <h1>Methods</h1>
-            <h2>What the signals measure</h2>
-            <p>
-              Storage anomaly is the difference from a synthetic reference level
-              in millimetres of equivalent water. Total storage includes water
-              above and below ground. It cannot identify groundwater depletion
-              on its own.
-            </p>
-            <p>
-              Well depth measures metres below ground. A larger depth means a
-              lower water level. Here the generator uses 12 − storage anomaly /
-              20 and samples quarterly. These artificial well readings cannot
-              independently validate storage. Rainfall is a monthly total in mm,
-              not a stored volume.
-            </p>
-            <h2>Signal processing lab</h2>
-            <p>
-              Average the selected month and two preceding months in the
-              displayed range. The dashed orange line smooths fluctuations and
-              can delay peaks. Any missing sample breaks the window. CSV values
-              stay raw.
-            </p>
-            {toggle}
-            <p>Storage anomaly (mm) · {basin}</p>
-            <Chart series={series("tws")} month={month} mean={mean} />
-            <p>
-              Try 3, 6, 9, missing, 12 mm. Only month three has a complete
-              window, giving (3 + 6 + 9) / 3 = 6 mm.
-            </p>
-            <NavLink to={"/explore" + query}>Explore this selection</NavLink>
-          </article>
-        ) : (
-          <article>
-            <h1>Sources</h1>
-            <h2>Fictional classroom data</h2>
-            <p>
-              {meta.sources.demo}. No satellite or field measurements were
-              imported. All three metrics and both polygons come from the
-              repository’s scripts/generate_demo.py.
-            </p>
-            <p>
-              Release {meta.release} · {date(meta.start)} to {date(meta.end)}.
-              The release timestamp is fixed for repeatability. No scheduled
-              updates.
-            </p>
-            <h2>Availability</h2>
-            <p>
-              {meta.quality_rules} Missing values are shown as gaps. Zero is a
-              valid reading. Select a metric to see the raw monthly table and
-              export it with its units, quality flags and release.
-            </p>
-            <NavLink to={"/explore" + query}>Back to explorer</NavLink>
-          </article>
-        )}
-      </main>
+              <section className="panel records">
+                <div className="panelhead">
+                  <h2>
+                    <Table2 size={18} />
+                    Observations
+                  </h2>
+                  <span>
+                    {available.length} of {range.length} months available
+                  </span>
+                </div>
+                <p>
+                  {basin} · {names[metric]} · {date(month)} ·{" "}
+                  {current.value === null
+                    ? "Unavailable"
+                    : current.value + " " + unit}{" "}
+                  · <NavLink to={"/methods" + query}>Method</NavLink> ·{" "}
+                  <NavLink to={"/sources" + query}>Source</NavLink>
+                </p>
+                <div
+                  className="scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Monthly values"
+                >
+                  <table>
+                    <caption>
+                      {names[metric]} in {unit} · CSV includes this metric only
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th>Month</th>
+                        <th>Value ({unit})</th>
+                        <th>Status</th>
+                        <th>Coverage</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selected.map((r: Row) => (
+                        <tr
+                          key={r.month}
+                          className={r.month === month ? "active" : ""}
+                        >
+                          <th scope="row">{r.month}</th>
+                          <td>{r.value ?? "Unavailable"}</td>
+                          <td>{r.quality}</td>
+                          <td>
+                            {r.area_fraction === null
+                              ? r.well_count + " wells"
+                              : r.area_fraction * 100 + "%"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          ) : view === "/methods" ? (
+            <article>
+              <h1>Methods</h1>
+              <h2>What the signals measure</h2>
+              <p>
+                Storage anomaly is the difference from a synthetic reference
+                level in millimetres of equivalent water. Total storage includes
+                water above and below ground. It cannot identify groundwater
+                depletion on its own.
+              </p>
+              <p>
+                Well depth measures metres below ground. A larger depth means a
+                lower water level. Here the generator uses 12 − storage anomaly
+                / 20 and samples quarterly. These artificial well readings
+                cannot independently validate storage. Rainfall is a monthly
+                total in mm, not a stored volume.
+              </p>
+              <h2>Signal processing lab</h2>
+              <p>
+                Average the selected month and two preceding months in the
+                displayed range. The dashed orange line smooths fluctuations and
+                can delay peaks. Any missing sample breaks the window. CSV
+                values stay raw.
+              </p>
+              {toggle}
+              <p>Storage anomaly (mm) · {basin}</p>
+              <Chart series={series("tws")} month={month} mean={mean} />
+              <p>
+                Try 3, 6, 9, missing, 12 mm. Only month three has a complete
+                window, giving (3 + 6 + 9) / 3 = 6 mm.
+              </p>
+              <NavLink to={"/explore" + query}>Explore this selection</NavLink>
+            </article>
+          ) : (
+            <article>
+              <h1>Sources</h1>
+              <h2>Fictional classroom data</h2>
+              <p>
+                {meta.sources.demo}. No satellite or field measurements were
+                imported. The opening landscape is an AI-generated illustration
+                and does not identify a real monitoring location. All three
+                metrics and both polygons come from the repository’s
+                scripts/generate_demo.py.
+              </p>
+              <p>
+                Release {meta.release} · {date(meta.start)} to {date(meta.end)}.
+                The release timestamp is fixed for repeatability. No scheduled
+                updates.
+              </p>
+              <h2>Availability</h2>
+              <p>
+                {meta.quality_rules} Missing values are shown as gaps. Zero is a
+                valid reading. Select a metric to see the raw monthly table and
+                export it with its units, quality flags and release.
+              </p>
+              <NavLink to={"/explore" + query}>Back to explorer</NavLink>
+            </article>
+          )}
+          <footer>
+            <span>AquaTrace · Synthetic demo</span>
+            <button onClick={() => go("/")}>
+              Back to overview <ArrowUp size={16} />
+            </button>
+          </footer>
+        </main>
+      </div>
     </>
   );
 }

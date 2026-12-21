@@ -103,3 +103,8 @@ Append one entry per completed or blocked ID.
 - 1.15 | A maintainer with workflow write access must move tests/demo-workflow.yml to .github/workflows/demo.yml and verify a passing Actions run.
 - 1.15a | Record the Windows CI run and a second student's fresh Windows checkout with no private configuration. Record Windows version and commit.
 - Screen check | Opened the desktop browser at 1920 × 961 on the connected Linux machine. Selected Reed Vale, toggled the three-month mean, visited Methods and returned to Amber Bend. Native Windows verification remains open.
+
+### Animated overview regression check
+
+- Verified the visible overview at 1920 × 961 on the connected development desktop. Playback advanced from October to November 2022. Selecting Reed Vale showed +26 mm in the explorer for November.
+- The production build, lint, 7 unit tests, 2 Python tests and 12 browser checks passed. See tests/screenshots for 390 and 1440 px views. Keep the Windows checks above open.

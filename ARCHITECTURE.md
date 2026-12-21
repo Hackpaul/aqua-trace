@@ -30,7 +30,7 @@ Use Methods to show how a sampled signal becomes a regional indicator. Let stude
 
 ## Phase 1 — What visitors should see
 
-Open directly into Explore. A visitor should be able to select a basin, identify the observation month, see how conditions changed and download the evidence behind the chart.
+Start on Overview. Use the locally bundled basin.webp illustration with decorative canvas flow lines and an optional pointer response. Skip the animation loop offscreen or in reduced motion. Keep month playback user-controlled and driven by the same URL selection as Explore. Deep links to #/explore open directly at the dashboard. A visitor should be able to select a basin, identify the observation month, see how conditions changed and download the evidence behind the chart.
 
 ```text
 AquaTrace           Explore    Methods    Sources      Demo / Pilot

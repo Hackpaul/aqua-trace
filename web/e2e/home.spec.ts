@@ -93,7 +93,9 @@ test("retry recovers after bad manifest", async ({ page }) => {
   });
   await page.goto("/");
   await page.getByText("Retry").click();
-  await expect(page.locator("h1")).toHaveText("Basin explorer");
+  await expect(
+    page.getByRole("heading", { name: "Basin explorer" }),
+  ).toBeVisible();
 });
 
 test("the SVG storage path breaks at the absent month", async ({ page }) => {
@@ -114,4 +116,41 @@ test("the SVG storage path breaks at the absent month", async ({ page }) => {
     "aria-valuetext",
     "Apr 2021",
   );
+});
+
+test("animated overview shares playback, basin and scroll state", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await expect(page.locator(".scene")).toBeVisible();
+  await page.waitForTimeout(1650);
+  await page.screenshot({ path: info.outputPath("overview.png") });
+  const date = page.locator(".ticker strong");
+  await expect(date).toHaveText("Oct 2022");
+  await page.getByRole("button", { name: "Play timeline" }).click();
+  await expect(date).toHaveText("Nov 2022");
+  await page.getByRole("button", { name: "Pause timeline" }).click();
+  await page.locator(".reading").click();
+  await expect(page.locator(".measure")).toContainText("+26");
+  await page.getByRole("button", { name: "Explore basins" }).click();
+  await expect(page).toHaveURL(/#\/explore\?.*region=r2.*month=2022-11/);
+  await expect(page.locator(".explorerTitle")).toBeInViewport();
+  await expect(page.locator(".number").first()).toHaveText("+26 mm");
+  await page.waitForTimeout(1100);
+  await page.screenshot({ path: info.outputPath("explorer.png") });
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await expect(page.locator(".scene h1")).toBeInViewport();
+});
+test("reduced motion disables autonomous effects without blocking navigation", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".site")).toHaveClass(/still/);
+  await expect(page.locator(".beacon")).toHaveCSS("animation-name", "none");
+  await page.getByLabel("Overview month").press("Home");
+  await expect(page.locator(".ticker strong")).toHaveText("Jan 2020");
+  await expect(page.locator(".measure")).toHaveText("0 mm");
+  await page.getByRole("button", { name: "Explore basins" }).click();
+  await expect(page.locator(".explorerTitle")).toBeInViewport();
 });
