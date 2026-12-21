@@ -1,0 +1,5 @@
+* text=auto
+web/public/data/** text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary

@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["region","month","metric","unit","value","quality","area_fraction","well_count","source"],
+  "properties": {
+    "region": {"type":"string","pattern":"^[a-z0-9-]+$"},
+    "month": {"type":"string","pattern":"^[0-9]{4}-(0[1-9]|1[0-2])$"},
+    "metric": {"type":"string"},
+    "unit": {"type":"string"},
+    "value": {"type":["number","null"]},
+    "quality": {"enum":["ok","missing","low_coverage","withheld"]},
+    "area_fraction": {"type":["number","null"],"minimum":0,"maximum":1},
+    "well_count": {"type":["integer","null"],"minimum":0},
+    "source": {"type":"string","minLength":1}
+  },
+  "oneOf": [
+    {"properties":{"metric":{"const":"tws"},"unit":{"const":"mm"}}},
+    {"properties":{"metric":{"const":"depth"},"unit":{"const":"m"}}},
+    {"properties":{"metric":{"const":"rainfall"},"unit":{"const":"mm/month"}}}
+  ],
+  "if": {"properties":{"quality":{"const":"ok"}}},
+  "then": {"properties":{"value":{"type":"number"}}},
+  "else": {"properties":{"value":{"type":"null"}}}
+}

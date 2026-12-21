@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema","release","demo","created","start","end","refresh","regions","metrics","sources","quality_rules","files"],
+  "properties":{
+    "schema":{"const":1},
+    "release":{"type":"string","pattern":"^[a-z0-9-]+$"},
+    "demo":{"type":"boolean"},
+    "created":{"type":"string","format":"date-time"},
+    "start":{"$ref":"#/definitions/month"},
+    "end":{"$ref":"#/definitions/month"},
+    "refresh":{"type":["string","null"],"format":"date"},
+    "regions":{"type":"array","uniqueItems":true,"minItems":1,"items":{"type":"string","pattern":"^[a-z0-9-]+$"}},
+    "metrics":{
+      "type":"object","minProperties":1,"additionalProperties":false,
+      "properties":{
+        "tws":{"allOf":[{"$ref":"#/definitions/metric"},{"type":"object","properties":{"unit":{"const":"mm"}}}]},
+        "depth":{"allOf":[{"$ref":"#/definitions/metric"},{"type":"object","properties":{"unit":{"const":"m"}}}]},
+        "rainfall":{"allOf":[{"$ref":"#/definitions/metric"},{"type":"object","properties":{"unit":{"const":"mm/month"}}}]}
+      }
+    },
+    "sources":{"type":"object","minProperties":1,"additionalProperties":{"type":"string","minLength":1}},
+    "quality_rules":{"type":"string","minLength":1},
+    "files":{
+      "type":"object","required":["regions.geojson"],"minProperties":2,
+      "propertyNames":{"pattern":"^(regions[.]geojson|series/[a-z0-9-]+[.]json)$"},
+      "additionalProperties":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+    }
+  },
+  "definitions":{
+    "month":{"type":"string","pattern":"^[0-9]{4}-(0[1-9]|1[0-2])$"},
+    "metric":{
+      "type":"object","required":["name","unit","baseline"],"additionalProperties":false,
+      "properties":{"name":{"type":"string","minLength":1},"unit":{"type":"string"},"baseline":{"type":["string","null"]}}
+    }
+  }
+}
