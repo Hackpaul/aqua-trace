@@ -18,7 +18,7 @@ ec.use([
   MarkLineComponent,
   SVGRenderer,
 ]);
-export const colors = { tws: "#008577", depth: "#6455c4", rainfall: "#237bd1" };
+export const colors = { tws: "#76efd7", depth: "#c1a5ff", rainfall: "#74bfff" };
 export const names = {
   tws: "Storage anomaly",
   depth: "Well depth",
@@ -87,7 +87,7 @@ export function BasinMap({
         shape.setStyle({
           fillColor: color,
           fillOpacity: 0.88,
-          color: id === region ? "#083e48" : "#fff",
+          color: id === region ? "#dcfff8" : "#407880",
           weight: id === region ? 3 : 2,
         });
         const label = document.createElement("button");
@@ -254,10 +254,10 @@ export function Chart({
         data: dates,
         boundaryGap: true,
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: "#dbe4ea" } },
+        axisLine: { lineStyle: { color: "#376065" } },
         axisLabel: {
           hideOverlap: true,
-          color: "#526b7b",
+          color: "#a3bfc1",
           fontSize: 10,
           formatter: (s: string) => s.slice(5) + "/" + s.slice(2, 4),
         },
@@ -267,8 +267,8 @@ export function Chart({
         type: "value",
         scale: dot,
         splitNumber: 3,
-        axisLabel: { color: "#526b7b", fontSize: 10 },
-        splitLine: { lineStyle: { color: "#e6edf1" } },
+        axisLabel: { color: "#a3bfc1", fontSize: 10 },
+        splitLine: { lineStyle: { color: "#254248" } },
       },
       series:
         mean && metric === "tws" && !mini
@@ -280,7 +280,7 @@ export function Chart({
                 data: smooth(points),
                 showSymbol: false,
                 connectNulls: false,
-                lineStyle: { color: "#bc640f", type: "dashed" },
+                lineStyle: { color: "#ffc17e", type: "dashed" },
               },
             ]
           : [line],

@@ -35,6 +35,8 @@ import "@fontsource-variable/inter/index.css";
 import "./style.css";
 
 import { Scene, date, reduced } from "./Scene";
+import { Globe, Current, Aquifer, SourceHero } from "./Atlas";
+import "./atlas.css";
 const icons = { tws: Waves, depth: ArrowDownToLine, rainfall: CloudRain };
 function App() {
   const [attempt, retry] = useState(0);
@@ -79,7 +81,7 @@ function Dashboard({ data }: { data: Release }) {
   const [notice, setNotice] = useState(false);
   const q = new URLSearchParams(search);
   const view =
-    pathname === "/methods" || pathname === "/sources"
+    pathname === "/globe" || pathname === "/methods" || pathname === "/sources"
       ? pathname
       : pathname === "/explore"
         ? "/explore"
@@ -98,6 +100,7 @@ function Dashboard({ data }: { data: Release }) {
   }, []);
   const [below, setBelow] = useState(view === "/explore");
   const first = useRef(true);
+  const prior = useRef(basins);
   const scrollToView = (explorer: boolean, animate = true) => {
     const top = explorer
       ? (document.querySelector(".scene")?.clientHeight ?? 0)
@@ -110,9 +113,13 @@ function Dashboard({ data }: { data: Release }) {
   useLayoutEffect(() => {
     scrollToView(
       view === "/explore",
-      !first.current && basins && !!document.querySelector(".scene"),
+      !first.current &&
+        prior.current &&
+        basins &&
+        !!document.querySelector(".scene"),
     );
     first.current = false;
+    prior.current = basins;
     if (!basins) setPlaying(false);
     const onScroll = () => setBelow(window.scrollY > window.innerHeight * 0.55);
     onScroll();
@@ -204,6 +211,7 @@ function Dashboard({ data }: { data: Release }) {
   );
   const links = [
     ["/", "Overview"],
+    ["/globe", "Globe"],
     ["/explore", "Explore"],
     ["/methods", "Methods"],
     ["/sources", "Sources"],
@@ -229,7 +237,7 @@ function Dashboard({ data }: { data: Release }) {
   return (
     <>
       <div className={still ? "site still" : "site"}>
-        <header className={!basins || below ? "solid" : ""}>
+        <header className={below ? "solid" : ""}>
           <div className="bar">
             <button className="brand" onClick={() => go("/")}>
               <Waves size={31} />
@@ -287,7 +295,10 @@ function Dashboard({ data }: { data: Release }) {
             play={play}
           />
         )}
-        <main className={"wrap " + (basins ? "workspace" : "document")}>
+        <main
+          className={"wrap " + (basins ? "workspace" : "document")}
+          key={basins ? "dashboard" : view}
+        >
           {notice && (
             <p role="status">
               Unsupported filters were reset to the available demo range.
@@ -295,14 +306,11 @@ function Dashboard({ data }: { data: Release }) {
           )}
           {basins ? (
             <>
+              <Current still={still} globe={() => go("/globe")} />
               <div className="heading">
                 <div>
-                  <span className="eyebrow">01 / Analysis</span>
-                  <h2 className="explorerTitle">Basin explorer</h2>
-                  <p>
-                    Compare water storage, well depth and rainfall across two
-                    fictional basins.
-                  </p>
+                  <span className="eyebrow">Basin analysis</span>
+                  <h2>Monthly signals</h2>
                 </div>
                 {exportLink}
               </div>
@@ -559,63 +567,105 @@ function Dashboard({ data }: { data: Release }) {
                 </div>
               </section>
             </>
+          ) : view === "/globe" ? (
+            <Globe still={still} enter={() => go("/explore")} />
           ) : view === "/methods" ? (
-            <article>
-              <h1>Methods</h1>
-              <h2>What the signals measure</h2>
-              <p>
-                Storage anomaly is the difference from a synthetic reference
-                level in millimetres of equivalent water. Total storage includes
-                water above and below ground. It cannot identify groundwater
-                depletion on its own.
-              </p>
-              <p>
-                Well depth measures metres below ground. A larger depth means a
-                lower water level. Here the generator uses 12 − storage anomaly
-                / 20 and samples quarterly. These artificial well readings
-                cannot independently validate storage. Rainfall is a monthly
-                total in mm, not a stored volume.
-              </p>
-              <h2>Signal processing lab</h2>
-              <p>
-                Average the selected month and two preceding months in the
-                displayed range. The dashed orange line smooths fluctuations and
-                can delay peaks. Any missing sample breaks the window. CSV
-                values stay raw.
-              </p>
-              {toggle}
-              <p>Storage anomaly (mm) · {basin}</p>
-              <Chart series={series("tws")} month={month} mean={mean} />
-              <p>
-                Try 3, 6, 9, missing, 12 mm. Only month three has a complete
-                window, giving (3 + 6 + 9) / 3 = 6 mm.
-              </p>
-              <NavLink to={"/explore" + query}>Explore this selection</NavLink>
-            </article>
+            <>
+              <Aquifer
+                basin={basin}
+                months={range}
+                depth={series("depth")}
+                month={month}
+                select={changeMonth}
+              />
+              <article>
+                <div className="eyebrow">Field guide · 01</div>
+                <h2>What the signals measure</h2>
+                <p>
+                  Storage anomaly is the difference from a synthetic reference
+                  level in millimetres of equivalent water. Total storage
+                  includes water above and below ground. It cannot identify
+                  groundwater depletion on its own.
+                </p>
+                <p>
+                  Well depth measures metres below ground. A larger depth means
+                  a lower water level. Here the generator uses 12 − storage
+                  anomaly / 20 and samples quarterly. These artificial well
+                  readings cannot independently validate storage. Rainfall is a
+                  monthly total in mm, not a stored volume.
+                </p>
+              </article>
+              <article>
+                <div className="eyebrow">Field guide · 02</div>
+                <h2>Signal processing lab</h2>
+                <p>
+                  Average the selected month and two preceding months in the
+                  displayed range. The dashed orange line smooths fluctuations
+                  and can delay peaks. Any missing sample breaks the window. CSV
+                  values stay raw.
+                </p>
+                {toggle}
+                <p>Storage anomaly (mm) · {basin}</p>
+                <Chart series={series("tws")} month={month} mean={mean} />
+                <p>
+                  Try 3, 6, 9, missing, 12 mm. Only month three has a complete
+                  window, giving (3 + 6 + 9) / 3 = 6 mm.
+                </p>
+                <NavLink to={"/explore" + query}>
+                  Explore this selection
+                </NavLink>
+              </article>
+            </>
           ) : (
-            <article>
-              <h1>Sources</h1>
-              <h2>Fictional classroom data</h2>
-              <p>
-                {meta.sources.demo}. No satellite or field measurements were
-                imported. The opening landscape is an AI-generated illustration
-                and does not identify a real monitoring location. All three
-                metrics and both polygons come from the repository’s
-                scripts/generate_demo.py.
-              </p>
-              <p>
-                Release {meta.release} · {date(meta.start)} to {date(meta.end)}.
-                The release timestamp is fixed for repeatability. No scheduled
-                updates.
-              </p>
-              <h2>Availability</h2>
-              <p>
-                {meta.quality_rules} Missing values are shown as gaps. Zero is a
-                valid reading. Select a metric to see the raw monthly table and
-                export it with its units, quality flags and release.
-              </p>
-              <NavLink to={"/explore" + query}>Back to explorer</NavLink>
-            </article>
+            <>
+              <SourceHero />
+              <article className="dataSheet">
+                <div className="eyebrow">Data guide · Demo v1</div>
+                <h2>Fictional classroom data</h2>
+                <p>
+                  {meta.sources.demo}. No satellite or field measurements were
+                  imported. The opening landscape is an AI-generated
+                  illustration and does not identify a real monitoring location.
+                  All three metrics and both polygons come from the repository’s
+                  scripts/generate_demo.py.
+                </p>
+                <p>
+                  Release {meta.release} · {date(meta.start)} to{" "}
+                  {date(meta.end)}. The release timestamp is fixed for
+                  repeatability. No scheduled updates.
+                </p>
+                <div className="inventory">
+                  {metrics.map((m) => (
+                    <div key={m}>
+                      <span>{names[m]}</span>
+                      <span>{meta.metrics[m].unit}</span>
+                      <span>{m === "depth" ? "Quarterly" : "Monthly"}</span>
+                    </div>
+                  ))}
+                </div>
+                <h2>Availability</h2>
+                <p>
+                  {meta.quality_rules} Missing values are shown as gaps. Zero is
+                  a valid reading. Select a metric to see the raw monthly table
+                  and export it with its units, quality flags and release.
+                </p>
+                <h2>Visual references</h2>
+                <p>
+                  Earth uses{" "}
+                  <a href="https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/">
+                    NASA Blue Marble
+                  </a>{" "}
+                  imagery, via{" "}
+                  <a href="https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg">
+                    three-globe
+                  </a>
+                  . The map shows geographic context only. The mountain,
+                  underground section and spacecraft are AI illustrations. The
+                  water loop is a computer rendering.
+                </p>
+                <NavLink to={"/explore" + query}>Back to explorer ↗</NavLink>
+              </article>
+            </>
           )}
           <footer>
             <span>AquaTrace · Synthetic demo</span>

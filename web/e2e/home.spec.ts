@@ -103,7 +103,7 @@ test("the SVG storage path breaks at the absent month", async ({ page }) => {
   const path = page
     .locator(".graph")
     .first()
-    .locator('path[stroke="#008577"][fill="none"]');
+    .locator('path[stroke="#76efd7"][fill="none"]');
   await expect(path.first()).toBeAttached();
   const commands = await path.evaluateAll((nodes) =>
     nodes.map((n) => n.getAttribute("d")),
@@ -153,4 +153,56 @@ test("reduced motion disables autonomous effects without blocking navigation", a
   await expect(page.locator(".measure")).toHaveText("0 mm");
   await page.getByRole("button", { name: "Explore basins" }).click();
   await expect(page.locator(".explorerTitle")).toBeInViewport();
+});
+
+test("world, underwater video and aquifer walkthrough", async ({
+  page,
+}, info) => {
+  await page.goto("/#/globe");
+  await page.getByLabel("Center demo basins").click();
+  await expect(page.locator("output")).toContainText("79° E");
+  await page.locator(".sphere canvas").press("ArrowLeft");
+  await expect(page.locator("output")).toContainText("71° E");
+  await page.getByLabel("Zoom in").click();
+  await page.getByLabel("Center demo basins").click();
+  await page.waitForTimeout(1200);
+  const shot = async (name: string) => {
+    expect(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    ).toBeTruthy();
+    await page.screenshot({ path: info.outputPath(name + ".png") });
+  };
+  await shot("globe");
+  await page.locator(".locator").click();
+  await expect(page.locator(".explorerTitle")).toBeInViewport();
+  await expect
+    .poll(() =>
+      page
+        .locator("video")
+        .evaluate((v) => (v as HTMLVideoElement).currentTime),
+    )
+    .toBeGreaterThan(0.2);
+  await page.getByLabel("Pause water video").click();
+  await expect(page.locator("video")).toHaveJSProperty("paused", true);
+  await page.getByLabel("Play water video").click();
+  await page.getByLabel("Full screen water video").click();
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement?.tagName))
+    .toBe("VIDEO");
+  await page.evaluate(() => document.exitFullscreen());
+  await page.getByRole("link", { name: "Methods", exact: true }).click();
+  await page.waitForTimeout(1250);
+  await shot("methods");
+  await expect(page.locator(".level")).toContainText("10.6 m");
+  await page.getByLabel("Later month").click();
+  await expect(page.locator(".level")).toContainText("No reading");
+  await expect(page.locator(".tube div")).toHaveCount(0);
+  await page.getByLabel("Play readings").click();
+  await expect(page.locator(".level")).toContainText("12 m");
+  await page.getByLabel("Pause readings").click();
+  await page.getByRole("link", { name: "Sources", exact: true }).click();
+  await page.waitForTimeout(1500);
+  await shot("sources");
+  await page.getByRole("button", { name: "Data guide" }).click();
+  await expect(page.locator(".dataSheet")).toBeInViewport();
 });

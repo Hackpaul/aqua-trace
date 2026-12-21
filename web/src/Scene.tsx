@@ -187,8 +187,8 @@ export function Scene({
           <button onClick={explore}>
             Explore basins <ArrowDown size={19} />
           </button>
-          <Link to={"/methods" + query}>
-            How it works <ArrowUpRight size={17} />
+          <Link to={"/globe" + query}>
+            View globe <ArrowUpRight size={17} />
           </Link>
         </div>
       </div>

@@ -47,9 +47,15 @@ Well depth (m below ground)   •     •      •      •
 Rainfall (mm/month)      ▂▃▅▇▃▁▁▂▅▇▅▃             Table / CSV
 ```
 
-Use a white canvas, dark navy text, teal selection outlines and amber for warnings. Center anomaly colors at zero, use sequential blues for rainfall and hatch unavailable regions. Give signs and text equivalents alongside color. Keep a fixed scale across months for each metric. Show the last observed date separately from the selected month. Below 768 px stack controls, map, summary and plots. Provide visible focus and a native region selector. Keep the synthetic banner visible on every demo page and mark every exported row.
+Use deep teal surfaces, bright type, mint selection outlines and amber for warnings. Center anomaly colors at zero, use sequential blues for rainfall and hatch unavailable regions. Give signs and text equivalents alongside color. Keep a fixed scale across months for each metric. Show the last observed date separately from the selected month. Below 768 px stack controls, map, summary and plots. Provide visible focus and a native region selector. Keep the synthetic banner visible on every demo page and mark every exported row.
 
 Methods explains formulas, assumptions, holdout results and failure cases. Sources lists product versions, citations, license links, acquisition dates, time coverage and last successful refresh. Link each metric to its method and source.
+
+### Geographic context and playback
+
+The Globe page renders an orthographic Earth on a local canvas. Drag horizontally, turn with arrow keys or center the southern India marker. The marker is a navigation shortcut into the synthetic GeoJSON examples, never a claim of observed coverage. Keep the release, selection and dates in the URL when moving between pages.
+
+Explore plays an original eight-second silent underwater loop. Pause offscreen, honor reduced motion and provide explicit pause and full-screen controls. Methods renders a 0–16 m well gauge for this demo. Move the water surface down as depth increases. Blank the gauge on missing months. Play only recorded samples and label the observation dates. Sources must distinguish simulated data, illustrative media and the Earth base texture.
 
 ### Small deployment surface
 

@@ -108,3 +108,8 @@ Append one entry per completed or blocked ID.
 
 - Verified the visible overview at 1920 × 961 on the connected development desktop. Playback advanced from October to November 2022. Selecting Reed Vale showed +26 mm in the explorer for November.
 - The production build, lint, 7 unit tests, 2 Python tests and 12 browser checks passed. See tests/screenshots for 390 and 1440 px views. Keep the Windows checks above open.
+
+### Site-wide visual verification
+
+- Viewed the globe, video, dashboard, depth gauge and satellite scene in visible Chromium on the connected desktop at 1920 × 961. Observed the 1280 × 640 water video playing. Moving from October to November 2022 cleared the missing well reading.
+- Both 390 and 1440 px walkthroughs passed including globe keyboard rotation, zoom, marker, video pause, fullscreen, depth playback and source guide. See tests/screenshots. Build, lint, 14 Playwright tests, 7 Vitest tests and 2 setup tests passed. This is still a synthetic classroom demo.
