@@ -1,0 +1,1 @@
+{"features":[{"geometry":{"coordinates":[[[78,12],[79,12],[79.2,12.6],[79,13],[78.3,13.1],[78,12]]],"type":"Polygon"},"id":"r1","properties":{"name":"Amber Bend"},"type":"Feature"},{"geometry":{"coordinates":[[[79,12],[80,11.8],[80.3,12.7],[79,13],[79.2,12.6],[79,12]]],"type":"Polygon"},"id":"r2","properties":{"name":"Reed Vale"},"type":"Feature"}],"type":"FeatureCollection"}

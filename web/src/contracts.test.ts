@@ -36,3 +36,40 @@ test('release dates and declared units are validated', () => {
     expect(validManifest({...sample, ...change})).toBe(false)
   }
 })
+
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import demo from '../public/data/demo-v1/manifest.json'
+
+test('demo files match manifest hashes and contain complete monthly keys', () => {
+  expect(validManifest(demo)).toBe(true)
+  expect(demo.demo).toBe(true)
+  for (const [file, hash] of Object.entries(demo.files)) {
+    const data = readFileSync('public/data/demo-v1/' + file)
+    expect(createHash('sha256').update(data).digest('hex')).toBe(hash)
+    const parsed = JSON.parse(data.toString())
+    if (file === 'regions.geojson') {
+      expect(parsed.features.map((f: {id:string}) => f.id)).toEqual(['r1','r2'])
+      for (const feature of parsed.features) {
+        const ring = feature.geometry.coordinates[0]
+        expect(feature.geometry.type).toBe('Polygon')
+        expect(ring[0]).toEqual(ring.at(-1))
+      }
+      continue
+    }
+    expect(parsed).toHaveLength(108)
+    const keys = new Set()
+    const storage = new Set()
+    for (const item of parsed) {
+      expect(validRow(item)).toBe(true)
+      expect(file).toBe('series/' + item.region + '.json')
+      expect(item.month >= demo.start && item.month <= demo.end).toBe(true)
+      keys.add(item.month + item.metric)
+      if (item.metric === 'tws') storage.add(item.value)
+    }
+    expect(keys.size).toBe(108)
+    expect(storage.has(null)).toBe(true)
+    expect(storage.has(-8 + (file.includes('r2') ? 7 : 0))).toBe(true)
+    if (file.includes('r1')) expect(storage.has(0)).toBe(true)
+  }
+})

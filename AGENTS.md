@@ -17,7 +17,7 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [x] 1.03 Scaffold Vite, React and strict TypeScript. Commit npm lockfile and verify clean install and build.
 - [x] 1.04 Configure ESLint, Vitest and Playwright. Run a page smoke test.
 - [x] 1.05 Define manifest and observation JSON schemas. Test rejection of unknown units and malformed dates.
-- [ ] 1.06 Generate two fictional polygons and 36 months of deterministic demo data. Include a gap, zero and negative anomaly. Verify repeatable output.
+- [x] 1.06 Generate two fictional polygons and 36 months of deterministic demo data. Include a gap, zero and negative anomaly. Verify repeatable output.
 - [ ] 1.06a Implement shared setup and check modes. Test missing prerequisites, paths with spaces, a busy port and a second run that preserves local files.
 - [ ] 1.06b Add setup.ps1 and setup.sh at the root. Verify launch, printed loopback URL, clean shutdown and check mode on Windows, Linux and macOS.
 - [ ] 1.06c Write a student quickstart in README with clone commands, prerequisites, troubleshooting and offline preview. Verify the demo runs disconnected after installation.
@@ -83,3 +83,4 @@ Append one entry per completed or blocked ID.
 - 1.03 | 2026-12-21 | web/package-lock.json verified with npm ci and npm run build (strict TypeScript + Vite).
 - 1.04 | 2026-12-21 | web/ — npm ci, npm run lint, npm test, npm run build and npm run e2e passed. Inspected test-results/*/home.png at 390 and 1440 px.
 - 1.05 | 2026-12-21 | contracts/*.schema.json passed web/src/contracts.test.ts including bad units and dates. npm test, build and lint passed.
+- 1.06 | 2026-12-21 | python3 scripts/generate_demo.py twice, sha256sum -c matched all five web/public/data files. Clean npm ci, lint, four Vitest tests, build and two browser tests passed.
