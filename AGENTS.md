@@ -13,7 +13,7 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 ## Phase 1 — Interactive demo
 
 - [x] 1.01 Record supported Node and Python versions in README. Verify both locally.
-- [ ] 1.02 Create web, pipeline, contracts and tests directories with tracked entry points. Ignore secrets, caches, raw inputs and build outputs.
+- [x] 1.02 Create web, pipeline, contracts and tests directories with tracked entry points. Ignore secrets, caches, raw inputs and build outputs.
 - [ ] 1.03 Scaffold Vite, React and strict TypeScript. Commit npm lockfile and verify clean install and build.
 - [ ] 1.04 Configure ESLint, Vitest and Playwright. Run a page smoke test.
 - [ ] 1.05 Define manifest and observation JSON schemas. Test rejection of unknown units and malformed dates.
@@ -79,3 +79,4 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 Append one entry per completed or blocked ID.
 
 - 1.01 | 2026-12-21 | README.md | Local Linux version checks passed. `node --version` returned v22.23.4 (LTS), `npm --version` returned 10.9.9 and `python3 --version` returned CPython 3.15.3. Runtime range checks passed for this combination.
+- 1.02 | 2026-12-21 | git ls-files confirmed four README entry points. git check-ignore matched secret, raw, cache and build samples in .gitignore.
