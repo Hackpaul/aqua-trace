@@ -1,0 +1,69 @@
+# AquaTrace | Start here
+
+Read this queue first. The first unchecked item in the earliest unfinished phase is next. Read the corresponding section of [ARCHITECTURE.md](ARCHITECTURE.md) before editing. Check Git status and preserve unrelated work.
+
+1. Work one line at a time within the requested phase. Keep IDs stable.
+2. Implement the whole line. Run its acceptance check and relevant regression tests. Inspect visible changes on desktop and mobile.
+3. Only after success change that line to `[x]`. Append evidence under Run log in the same change (ID, date, command or manual check, result, artifact path). Never tick planned, partial, skipped or failing work.
+4. If blocked, keep the box open and log the exact dependency and resume action. Retry that line first. Reopen affected lines if a regression invalidates evidence.
+5. At each gate run the complete phase workflow from a clean checkout. Report evidence, limitations and next ID. Stop at the gate unless the next phase was requested. Update the guide when design decisions change.
+
+## Phase 1 — Interactive demo
+
+- [ ] 1.01 Record supported Node and Python versions in README. Verify both locally.
+- [ ] 1.02 Create web, pipeline, contracts and tests directories with tracked entry points. Ignore secrets, caches, raw inputs and build outputs.
+- [ ] 1.03 Scaffold Vite, React and strict TypeScript. Commit npm lockfile and verify clean install and build.
+- [ ] 1.04 Configure ESLint, Vitest and Playwright. Run a page smoke test.
+- [ ] 1.05 Define manifest and observation JSON schemas. Test rejection of unknown units and malformed dates.
+- [ ] 1.06 Generate two fictional polygons and 36 months of deterministic demo data. Include a gap, zero and negative anomaly. Verify repeatable output.
+- [ ] 1.07 Implement release loading and runtime validation. Test invalid schema, timeout and retry.
+- [ ] 1.08 Build responsive navigation and persistent demo label. Verify direct links to all views.
+- [ ] 1.09 Render selectable regions and legend. Confirm keyboard selection matches map clicks.
+- [ ] 1.10 Synchronize region, metric and date controls with URL history. Test refresh, back and invalid ranges.
+- [ ] 1.11 Show value, period and availability. Check that zero survives and missing values display as unavailable.
+- [ ] 1.12 Draw aligned charts and accessible data table. Assert gaps remain open and axes show units.
+- [ ] 1.13 Export filtered CSV with provenance. Compare rows with the table.
+- [ ] 1.14 Add Methods and Sources views. Explain synthetic values and storage versus depth.
+- [ ] 1.15 Configure GitHub Actions to lint, type-check, test and build without credentials. Verify a passing run.
+- [ ] 1.16 Gate — Follow README from scratch. Select both regions, share a filtered URL and download matching data at 390 and 1440 px. Save screenshots.
+
+## Phase 2 — Regional pilot
+
+- [ ] 2.01 Initialize uv project and lock scientific dependencies. Run pytest and Ruff in CI.
+- [ ] 2.02 Inventory candidate products, usage rights, access, sample files, dates and spatial support. Document permitted outputs per provider.
+- [ ] 2.03 Choose one supported Indian basin and versioned boundary. Validate geometry, attribution and overlapping observation dates.
+- [ ] 2.04 Freeze pilot config with units, baseline, coverage rules, seasons, holdout and source versions. Test invalid settings.
+- [ ] 2.05 Implement CLI and immutable input manifest. Test checksum failure, interrupted download and repeat import.
+- [ ] 2.06 Decode GRACE and GRACE-FO NetCDF samples. Verify time bounds, scale, fill masks and equivalent water units against sample metadata.
+- [ ] 2.07 Implement HDF5 variable mapping with h5py. Verify equivalent small NetCDF and HDF5 fixtures agree.
+- [ ] 2.08 Parse CGWB records. Test duplicate visits, invalid coordinates, datum changes and missing depths.
+- [ ] 2.09 Separate holdout wells before analysis. Assert no shared station IDs and restrict raw location access.
+- [ ] 2.10 Decode IMD rainfall. Compare a complete monthly sum and incomplete month against hand calculations.
+- [ ] 2.11 Normalize grids and calendars into chunked Zarr and visits into Parquet. Verify round-trip values and metadata.
+- [ ] 2.12 Cache regional overlap weights. Test a partial cell, reversed latitude and masked coverage.
+- [ ] 2.13 Aggregate each source independently. Check well counts and area fractions against a tiny reference case.
+- [ ] 2.14 Join on region and month. Test mission gaps and sparse visits without interpolation.
+- [ ] 2.15 Compute baseline anomalies and paired seasonal changes. Verify signs and insufficient coverage flags.
+- [ ] 2.16 Package approved aggregates, geometry and metadata. Reject duplicate keys, restricted fields and missing citations.
+- [ ] 2.17 Load the pilot in Explore. Verify separate demo and observed URLs, source labels and unavailable layers.
+- [ ] 2.18 Gate — Rebuild the real pilot twice. Compare content hashes and trace one plotted value per provider to raw records. Record discrepancies before sign-off.
+
+## Phase 3 — Scientific validation and release
+
+- [ ] 3.01 Evaluate NASA land storage components for residual estimation. Verify layer thickness, units and missing stores in a component budget.
+- [ ] 3.02 Evaluate ERA5 temperature as climate context. Record inclusion or justified exclusion with coverage and cost.
+- [ ] 3.03 Implement residual eligibility checks. Test a known balance and suppression when a required component is absent.
+- [ ] 3.04 Fit seasonal trends and uncertainty intervals. Recover a seeded slope and reject inadequate series.
+- [ ] 3.05 Freeze evaluation settings and run held-out comparisons. Report paired counts, uncertainty and disagreements.
+- [ ] 3.06 Publish validation results and caveats in Methods. Verify unsupported conclusions stay hidden in UI and export.
+- [ ] 3.07 Benchmark serial and Dask runs on identical inputs. Record runtime, peak memory, throughput and numerical agreement.
+- [ ] 3.08 Tune chunks and worker limits. Run an input larger than the memory budget and verify bounded execution.
+- [ ] 3.09 Add a second eligible region. Confirm cached weights and results remain isolated by region and grid.
+- [ ] 3.10 Audit keyboard flow, contrast, mobile layout, payload and loading time against guide targets.
+- [ ] 3.11 Build a private staging release. Scan public files for secrets, station identifiers and prohibited data.
+- [ ] 3.12 Test failed refresh, stale data warning and rollback. Document operator commands in README.
+- [ ] 3.13 Gate — Run full CI, reproduce validation and benchmark reports, obtain release authorization and deploy. Smoke-test public links, map, gaps and CSV.
+
+## Run log
+
+Append one entry per completed or blocked ID. No implementation has been verified yet.
