@@ -30,22 +30,11 @@ Use Methods to show how a sampled signal becomes a regional indicator. Let stude
 
 ## Phase 1 — What visitors should see
 
-Start on Overview. Use the locally bundled basin.webp illustration with decorative canvas flow lines and an optional pointer response. Skip the animation loop offscreen or in reduced motion. Keep month playback user-controlled and driven by the same URL selection as Explore. Deep links to #/explore open directly at the dashboard. A visitor should be able to select a basin, identify the observation month, see how conditions changed and download the evidence behind the chart.
+The default route and #/globe open a full-screen Earth workspace. Keep one globe mounted as the user changes tools. A floating inspector presents the selected point, month, three readings and a trend. A shared playback strip changes month. Keep rotation, zoom, recenter and motion controls reachable. On phones put the compact inspector beneath Earth and open details in a dismissible sheet.
 
-```text
-AquaTrace           Explore    Methods    Sources      Demo / Pilot
-Basin [       ]    Measure [             ]    From [     ] To [     ]
-┌───────────────────────────────┬──────────────────────────────────┐
-│ Regional map                  │ Selected region · month          │
-│ Selected boundary highlighted │ Value + unit · baseline          │
-│                               │ Coverage · station count         │
-│ Legend · no data key          │ Source · quality note            │
-└───────────────────────────────┴──────────────────────────────────┘
-Month slider                 Previous / Next available observation
-Storage anomaly (mm)     ────────      ──────────
-Well depth (m below ground)   •     •      •      •
-Rainfall (mm/month)      ▂▃▅▇▃▁▁▂▅▇▅▃             Table / CSV
-```
+Each validated demo polygon supplies an interior point with its original region ID. Project it using the same longitude, tilt and camera as the texture. Use offset labels with leader lines for adjacent points. Suppress back-facing markers. The point selects the region. It never generates a measurement. Join to the release by region ID, month and metric. No estimates for arbitrary coordinates. Label the data synthetic and preserve nulls and real zeros.
+
+Keep #/explore, #/methods and #/sources as URL-addressable panels within the globe. Include the original landscape as #/overview. Keep the basin map, charts, tabular view, CSV, well gauge and film synchronized with the same selection. Closing a tool returns to the globe without resetting the selected data. Back and refresh must restore filters. Avoid background video and globe work when obscured or the tab is hidden.
 
 Use deep teal surfaces, bright type, mint selection outlines and amber for warnings. Center anomaly colors at zero, use sequential blues for rainfall and hatch unavailable regions. Give signs and text equivalents alongside color. Keep a fixed scale across months for each metric. Show the last observed date separately from the selected month. Below 768 px stack controls, map, summary and plots. Provide visible focus and a native region selector. Keep the synthetic banner visible on every demo page and mark every exported row.
 
@@ -53,7 +42,7 @@ Methods explains formulas, assumptions, holdout results and failure cases. Sourc
 
 ### Geographic context and playback
 
-The Globe page renders an orthographic Earth on a local canvas. Drag horizontally, turn with arrow keys or center the southern India marker. The marker is a navigation shortcut into the synthetic GeoJSON examples, never a claim of observed coverage. Keep the release, selection and dates in the URL when moving between pages.
+The persistent globe renders an orthographic Earth on a local canvas. Drag horizontally, turn with arrow keys or center the southern India marker. Each marker selects a synthetic GeoJSON region, never a claim of observed coverage. Keep the release, selection and dates in the URL when moving between pages.
 
 Explore plays an original eight-second silent underwater loop. Pause offscreen, honor reduced motion and provide explicit pause and full-screen controls. Methods renders a 0–16 m well gauge for this demo. Move the water surface down as depth increases. Blank the gauge on missing months. Play only recorded samples and label the observation dates. Sources must distinguish simulated data, illustrative media and the Earth base texture.
 

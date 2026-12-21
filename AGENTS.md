@@ -34,6 +34,14 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [ ] 1.15a Run setup checks on a Windows CI runner. Verify a second student can start from a fresh Windows clone with no private config. Record OS and commit.
 - [x] 1.16 Gate — Follow README from scratch. Select both regions, share a filtered URL and download matching data at 390 and 1440 px. Save screenshots.
 
+### Globe-first revision requested before Phase 2
+
+- [ ] G1 Make the large interactive Earth the default view. Keep it mounted behind every tool and preserve previous deep links.
+- [ ] G2 Project a point for each demo basin from its polygon. Separate nearby labels, select by click or keyboard and verify that hidden points stay on the far side.
+- [ ] G3 Bind the selected region, month and metric to on-globe readings, timeline playback, linked charts and CSV. Test zero, gaps and changes of basin.
+- [ ] G4 Bring the local map, filters, records, river scene, film, well gauge, Methods and Sources into the globe workspace. Verify close, back and share behavior.
+- [ ] G5 Test desktop and mobile layouts, inspect the visible laptop view, save screenshots and update the Windows ZIP. Preserve pending native Windows and CI checks.
+
 ## Phase 2 — Regional pilot
 
 - [ ] 2.01 Initialize uv project and lock scientific dependencies. Run pytest and Ruff in CI.
