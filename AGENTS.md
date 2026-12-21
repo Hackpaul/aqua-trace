@@ -1,14 +1,26 @@
 # AquaTrace | Start here
 
-Read this queue first. The first unchecked item in the earliest unfinished phase is next. Read the corresponding section of [ARCHITECTURE.md](ARCHITECTURE.md) before editing. Check Git status and preserve unrelated work.
+**GitHub is the central workspace and source of truth.** Start here, then read [CONTEXT.md](CONTEXT.md) for the handoff and [ARCHITECTURE.md](ARCHITECTURE.md) for the relevant design. Use [Hackpaul/aqua-trace](https://github.com/Hackpaul/aqua-trace) for task history, branches, review, verification and handoffs. Local checkouts are working copies.
 
-1. Work one line at a time within the requested phase. Keep IDs stable.
-2. Implement the whole line. Run its acceptance check and relevant regression tests. Inspect visible changes on desktop and mobile.
-3. Only after success change that line to `[x]`. Append evidence under Run log in the same change (ID, date, command or manual check, result, artifact path). Never tick planned, partial, skipped or failing work.
-4. If blocked, keep the box open and log the exact dependency and resume action. Retry that line first. Reopen affected lines if a regression invalidates evidence.
-5. At each gate run the complete phase workflow from a clean checkout. Report evidence, limitations and next ID. Stop at the gate unless the next phase was requested. Update the guide when design decisions change.
+## Before starting
 
-Read the student laptop setup section of the guide for every phase. Run from a fresh clone without relying on the original developer’s machine. Suffix IDs belong immediately after their parent in the order printed.
+1. Check the remote, working tree and current branch. Preserve unrelated edits. Fetch origin and inspect the active GitHub PR, its base, latest commits, checks and review comments. Use the agreed open branch for in-progress work or updated main for merged work. Never assume a local copy or chat is current.
+2. Reconcile the three documents with the GitHub diff. The first open line in the earliest unfinished phase is next unless the user specifies another scope. Work one line at a time. Keep IDs stable. Suffix IDs follow their parent in printed order.
+3. Implement the whole line. Run its acceptance check and relevant regression tests. Inspect visible changes on desktop and mobile. Use a fresh Windows checkout for student installation sign-off.
+
+## Mandatory after every task
+
+**Update all three files after every task, every time, before starting the next task.** Apply this to each line within a batch, fixes, documentation work and blocked attempts. Never defer updates to the end of a phase.
+
+| File | Required update |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Tick only verified work. Append ID, date, checks, outcome and evidence paths under Run log. Keep blocked work unchecked and record how to resume. Reopen invalidated items. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Update relevant behavior, interfaces, constraints and decisions. Append a short dated impact entry with the task ID. If the design stayed the same, explicitly record that and what was verified. |
+| [CONTEXT.md](CONTEXT.md) | Refresh current branch and PR status, last result, evidence, blockers, unfinished edits and exact next action. Replace stale directions. |
+
+Commit the three updates with the task changes. Use the task ID and a stable evidence reference. Do not guess the hash of the commit being written. Push each task to its GitHub branch and update the active PR, or open a focused PR for a new workstream. Verify the remote head and report the PR link. If offline or denied, preserve the local commit and explicitly report the pending sync. Never mark a GitHub-dependent check complete without remote evidence. Keep credentials, raw restricted data and private paths out of commits.
+
+At a phase gate, run the complete workflow from a clean checkout. Report evidence, limitations and the next ID. Stop unless the next phase was requested. Do not merge without authorization.
 
 ## Phase 1 — Interactive demo
 
@@ -42,7 +54,21 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [x] G4 Bring the local map, filters, records, river scene, film, well gauge, Methods and Sources into the globe workspace. Verify close, back and share behavior.
 - [x] G5 Test desktop and mobile layouts, inspect the visible laptop view, save screenshots and update the Windows ZIP. Preserve pending native Windows and CI checks.
 
-## Phase 2 — Regional pilot
+## Phase 2 — Regional pilot and interactive processing
+
+### Globe camera and deep space
+
+Read “Phase 2 visual and processing design” in ARCHITECTURE.md before starting. These are future tasks. Keep G1–G5 as historical evidence. Use demo fixtures for visual development and keep real-data acceptance separate.
+
+- [ ] 2.00a Capture the existing globe at 1920 × 961, 1366 × 768 and 390 × 844. Record scene bounds, frame time and graphics capability on a Windows laptop.
+- [ ] 2.00b Build the close Earth camera from the usable viewport. Verify the default frame shows at most the upper half of the projected disc, with the selected point and labels visible.
+- [ ] 2.00c Route wheel, pinch, keyboard, toolbar, saved zoom, resize, panel transitions and recenter through one clamp. Test resistance at minimum, inward zoom, outward return and maximum zoom.
+- [ ] 2.00d Add layered stars, atmospheric rim, curved horizon and restrained parallax. Test motion controls, foreground contrast and the local texture fallback.
+- [ ] 2.00e Keep each marker attached to its projected coordinates during zoom and drag. Check close labels, far-side hiding, recenter and selection continuity in every panel.
+- [ ] 2.00f Prototype particle density, storage sign, rainfall and well level using synthetic fixtures. Demonstrate the difference between a valid zero and a missing month with animation paused.
+- [ ] 2.00g Verify full-screen and compact layouts on the target Windows device. Record camera bounds and screenshots before moving to provider data.
+
+### Scientific pipeline
 
 - [ ] 2.01 Initialize uv project and lock scientific dependencies. Run pytest and Ruff in CI.
 - [ ] 2.01a Add opt-in science setup to the Windows setup script. Verify isolated locked install, ignored data paths and a credential-free CPU fixture.
@@ -63,7 +89,18 @@ Read the student laptop setup section of the guide for every phase. Run from a f
 - [ ] 2.15 Compute baseline anomalies and paired seasonal changes. Verify signs and insufficient coverage flags.
 - [ ] 2.16 Package approved aggregates, geometry and metadata. Reject duplicate keys, restricted fields and missing citations.
 - [ ] 2.17 Load the pilot in Explore. Verify separate demo and observed URLs, source labels and unavailable layers.
-- [ ] 2.18 Gate — Rebuild the real pilot twice. Compare content hashes and trace one plotted value per provider to raw records. Record discrepancies before sign-off.
+### Processing and playback inside the globe
+
+- [ ] 2.17a Version the manifest extension for visual scales, permitted calculation inputs, method IDs and source periods. Validate it against valid, incomplete and legacy releases.
+- [ ] 2.17b Precompute regional values, eligibility masks, fixed scales and reference answers in Python. Confirm identical results and hashes across two runs.
+- [ ] 2.17c Add a dedicated browser worker for selected calculations. Compare anomaly, rainfall and depth examples with Python, including mismatched units, missing inputs and incomplete windows.
+- [ ] 2.17d Bind the playback and calculation modes to a single selection. Show source, observation month, release date, processing mode and cache state. Verify a saved selection after reload.
+- [ ] 2.17e Animate source symbols converging on the selected basin using real processing events. Show the input values, formula, quality check and result. Test fast, delayed, cached and failed runs.
+- [ ] 2.17f Test rapid selection changes, cancellation, offline replay and stale responses. Verify every panel, marker and export agrees with the final selection.
+- [ ] 2.17g Connect the GPU effects to the approved metric scales. Run the acceptance examples in the guide and confirm density never changes the underlying science or implies a local flow direction.
+- [ ] 2.17h Profile 60 seconds of rotation, zoom, playback and calculation on Windows. Record frame times, memory, GPU, quality tier and worker latency. Verify fallback, reduced motion and graphics context recovery.
+- [ ] 2.17i Demonstrate the complete path from half-globe entry through point selection, playback, a real browser calculation and CSV. Save a short recording and a numeric comparison for each mode, including gaps.
+- [ ] 2.18 Gate — Rebuild the real pilot twice. Compare content hashes and trace one plotted value per provider to raw records. Record discrepancies before sign-off. Require 2.00a–2.00g and 2.17a–2.17i evidence. Synthetic footage alone cannot pass this gate.
 
 ## Phase 3 — Scientific validation and release
 
@@ -129,3 +166,7 @@ Append one entry per completed or blocked ID.
 - G3 | 2026-12-21 | npm run e2e verified October Reed Vale well depth 10.25 m in CSV, November gap, January 2020 zero and playback. Compared both exports.
 - G4 | 2026-12-21 | All tool walkthroughs passed including video, Methods, Sources, Landscape, close, refresh and Back. Inspected the same tools on the connected desktop.
 - G5 | 2026-12-21 | Visible Chromium at 1920 × 961. See tests/screenshots for 390 and 1440 px checks. Lint, build, 18 Playwright, 7 Vitest and 2 Python tests passed. git archive and python3 -m zipfile -t verified the Windows source ZIP. Native Windows and workflow checks remain pending.
+
+### DOC-HANDOFF · 2026-12-21
+
+- Added CONTEXT.md, GitHub-first task synchronization and the Phase 2 visual and computation plan. Documentation acceptance checks passed for the three-file diff, local links, Markdown fences, unique task IDs, unchanged prior states and 16 new open items. Verified the remote head and three-file list on [PR #4](https://github.com/Hackpaul/aqua-trace/pull/4) at 8986de3. No runtime changes. Next implementation item remains 1.06b.
