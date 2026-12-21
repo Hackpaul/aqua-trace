@@ -8,6 +8,8 @@ Read this queue first. The first unchecked item in the earliest unfinished phase
 4. If blocked, keep the box open and log the exact dependency and resume action. Retry that line first. Reopen affected lines if a regression invalidates evidence.
 5. At each gate run the complete phase workflow from a clean checkout. Report evidence, limitations and next ID. Stop at the gate unless the next phase was requested. Update the guide when design decisions change.
 
+Read the student laptop setup section of the guide for every phase. Run from a fresh clone without relying on the original developer’s machine. Suffix IDs belong immediately after their parent in the order printed.
+
 ## Phase 1 — Interactive demo
 
 - [ ] 1.01 Record supported Node and Python versions in README. Verify both locally.
@@ -16,6 +18,9 @@ Read this queue first. The first unchecked item in the earliest unfinished phase
 - [ ] 1.04 Configure ESLint, Vitest and Playwright. Run a page smoke test.
 - [ ] 1.05 Define manifest and observation JSON schemas. Test rejection of unknown units and malformed dates.
 - [ ] 1.06 Generate two fictional polygons and 36 months of deterministic demo data. Include a gap, zero and negative anomaly. Verify repeatable output.
+- [ ] 1.06a Implement shared setup and check modes. Test missing prerequisites, paths with spaces, a busy port and a second run that preserves local files.
+- [ ] 1.06b Add setup.ps1 and setup.sh at the root. Verify launch, printed loopback URL, clean shutdown and check mode on Windows, Linux and macOS.
+- [ ] 1.06c Write a student quickstart in README with clone commands, prerequisites, troubleshooting and offline preview. Verify the demo runs disconnected after installation.
 - [ ] 1.07 Implement release loading and runtime validation. Test invalid schema, timeout and retry.
 - [ ] 1.08 Build responsive navigation and persistent demo label. Verify direct links to all views.
 - [ ] 1.09 Render selectable regions and legend. Confirm keyboard selection matches map clicks.
@@ -24,16 +29,20 @@ Read this queue first. The first unchecked item in the earliest unfinished phase
 - [ ] 1.12 Draw aligned charts and accessible data table. Assert gaps remain open and axes show units.
 - [ ] 1.13 Export filtered CSV with provenance. Compare rows with the table.
 - [ ] 1.14 Add Methods and Sources views. Explain synthetic values and storage versus depth.
+- [ ] 1.14a Add the ECE smoothing demonstration. Test the guide’s five-sample example and confirm the raw CSV is unchanged.
 - [ ] 1.15 Configure GitHub Actions to lint, type-check, test and build without credentials. Verify a passing run.
+- [ ] 1.15a Run setup checks in a three-OS CI matrix. Verify a second student can start from a fresh Windows clone with no private config. Record OS and commit.
 - [ ] 1.16 Gate — Follow README from scratch. Select both regions, share a filtered URL and download matching data at 390 and 1440 px. Save screenshots.
 
 ## Phase 2 — Regional pilot
 
 - [ ] 2.01 Initialize uv project and lock scientific dependencies. Run pytest and Ruff in CI.
+- [ ] 2.01a Add opt-in science setup to both wrappers. Verify isolated locked install, ignored data paths and a credential-free CPU fixture.
 - [ ] 2.02 Inventory candidate products, usage rights, access, sample files, dates and spatial support. Document permitted outputs per provider.
 - [ ] 2.03 Choose one supported Indian basin and versioned boundary. Validate geometry, attribution and overlapping observation dates.
 - [ ] 2.04 Freeze pilot config with units, baseline, coverage rules, seasons, holdout and source versions. Test invalid settings.
 - [ ] 2.05 Implement CLI and immutable input manifest. Test checksum failure, interrupted download and repeat import.
+- [ ] 2.05a Show expected download size and available disk before real imports. Test cancellation and low disk without modifying existing data.
 - [ ] 2.06 Decode GRACE and GRACE-FO NetCDF samples. Verify time bounds, scale, fill masks and equivalent water units against sample metadata.
 - [ ] 2.07 Implement HDF5 variable mapping with h5py. Verify equivalent small NetCDF and HDF5 fixtures agree.
 - [ ] 2.08 Parse CGWB records. Test duplicate visits, invalid coordinates, datum changes and missing depths.
@@ -57,12 +66,13 @@ Read this queue first. The first unchecked item in the earliest unfinished phase
 - [ ] 3.05 Freeze evaluation settings and run held-out comparisons. Report paired counts, uncertainty and disagreements.
 - [ ] 3.06 Publish validation results and caveats in Methods. Verify unsupported conclusions stay hidden in UI and export.
 - [ ] 3.07 Benchmark serial and Dask runs on identical inputs. Record runtime, peak memory, throughput and numerical agreement.
+- [ ] 3.07a Repeat the CPU fixture on two student laptops at the same revision. Compare results within guide tolerances and record hardware and timings separately.
 - [ ] 3.08 Tune chunks and worker limits. Run an input larger than the memory budget and verify bounded execution.
 - [ ] 3.09 Add a second eligible region. Confirm cached weights and results remain isolated by region and grid.
 - [ ] 3.10 Audit keyboard flow, contrast, mobile layout, payload and loading time against guide targets.
-- [ ] 3.11 Build a private staging release. Scan public files for secrets, station identifiers and prohibited data.
+- [ ] 3.11 Build a private local staging release. Scan public files for secrets, station identifiers and prohibited data.
 - [ ] 3.12 Test failed refresh, stale data warning and rollback. Document operator commands in README.
-- [ ] 3.13 Gate — Run full CI, reproduce validation and benchmark reports, obtain release authorization and deploy. Smoke-test public links, map, gaps and CSV.
+- [ ] 3.13 Gate — Run full CI, reproduce validation and benchmark reports, launch the local release and test links, map, gaps and CSV offline. Record the classroom demo steps. If public hosting is requested and authorized, deploy and repeat the smoke test online.
 
 ## Run log
 
